@@ -331,7 +331,7 @@ export function layoutToDocument(pages: PdfPageText[]): {
       if (!cap) return { kind: 'paragraph', id, text };
       const kind = cap[1].toLowerCase() === 'table' ? 'table' : 'figure';
       const label = `${kind === 'table' ? 'Table' : 'Figure'} ${cap[2]}`;
-      captions.push({ kind, label, caption: text, pageNumber: p[0].page, bbox: bbox(p), sectionIndex: i, blockIndex: j });
+      captions.push({ kind, blockId: id, label, caption: text, pageNumber: p[0].page, bbox: bbox(p), sectionIndex: i, blockIndex: j });
       return { kind, id, label, caption: text, image: { type: 'blob', key: `img:__PAPER__:${id}` } };
     });
     const section: Section = { id: `s${i}`, heading: d.heading, level: d.level, blocks };

@@ -217,7 +217,8 @@ describe('layoutToDocument', () => {
     });
     const hit = doc.captions.find((c) => c.label === 'Figure 2')!;
     expect(hit).toMatchObject({ kind: 'figure', caption: 'Figure 2. Cells under stress', pageNumber: 2 });
-    expect(doc.sections[hit.sectionIndex].blocks[hit.blockIndex]).toBe(fig);
+    expect(hit.blockId).toBe(fig!.id);
+    expect(hit).toMatchObject({ sectionIndex: 0, blockIndex: blocks.indexOf(fig!) });
     expect(hit.bbox.x).toBe(72);
     expect(hit.bbox.y).toBe(400);
     expect(hit.bbox.h).toBe(10);
@@ -233,6 +234,31 @@ describe('layoutToDocument', () => {
     });
     expect(blocks.some((b) => b.kind === 'figure' && b.label === 'Figure 3')).toBe(true);
     expect(doc.captions.map((c) => c.label)).toEqual(['Figure 2', 'Table 1', 'Figure 3']);
+  });
+
+  it('identifies a caption in a nested subsection by block id and depth-first section index', () => {
+    const doc = layoutToDocument([
+      page(1, [
+        item('1 Introduction', 72, 720),
+        ...lines([BODY], 700),
+        item('2 Results', 72, 670),
+        ...lines([BODY], 650),
+        item('2.1 Growth', 72, 620),
+        ...lines([BODY], 600),
+        item('Figure 4. Growth over time', 72, 560),
+      ]),
+    ]);
+    const all = flatSections(doc.sections);
+    const owner = all.find((s) => s.blocks.some((b) => b.kind === 'figure'))!;
+    const fig = owner.blocks.find((b) => b.kind === 'figure')!;
+    expect(owner.heading).toBe('2.1 Growth');
+    expect(doc.sections[1].children![0]).toBe(owner);
+
+    const [hit] = doc.captions;
+    expect(hit.blockId).toBe(fig.id);
+    expect(hit.sectionIndex).toBe(Number(/^s(\d+)$/.exec(owner.id)![1]));
+    expect(hit.sectionIndex).toBe(2);
+    expect(owner.blocks[hit.blockIndex]).toBe(fig);
   });
 
   it('extracts the authors between the title and the abstract', () => {
