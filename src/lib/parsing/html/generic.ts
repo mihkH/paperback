@@ -1,11 +1,9 @@
 import { Readability } from '@mozilla/readability';
 import { assessCompleteness } from '../completeness';
-import type { ParsedDoc, Section } from '../model';
-import { blocksFromElements } from './blocks';
+import type { ParsedDoc } from '../model';
 import { extractMetadata } from './metadata';
+import { buildSections, type Draft } from './sections';
 import type { Extractor } from './types';
-
-type Draft = { heading: string; depth: number; nodes: Element[]; children: Draft[] };
 
 const HEADING = /^h[1-4]$/;
 const BLOCK_TAGS = new Set(['p', 'figure', 'table']);
@@ -112,20 +110,7 @@ export const genericExtractor: Extractor = {
       });
     }
 
-    // Number depth-first in final order, then build blocks with the owning index.
-    let index = 0;
-    const build = (d: Draft): Section => {
-      const i = index++;
-      const section: Section = {
-        id: `s${i}`,
-        heading: d.heading,
-        level: d.depth as 1 | 2 | 3,
-        blocks: blocksFromElements(d.nodes, baseUrl, i),
-      };
-      if (d.children.length) section.children = d.children.map(build);
-      return section;
-    };
-    const sections = roots.map(build);
+    const sections = buildSections(roots, baseUrl);
 
     const doc2: ParsedDoc = {
       sourceType: 'html',
