@@ -1,0 +1,18 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: var(--tap-size);
+  min-height: var(--tap-size);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius);
+  font: inherit;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  cursor: pointer;
+}
+.button:disabled { opacity: 0.5; cursor: not-allowed; }
+.primary { border: 1px solid var(--color-accent-strong); background: var(--color-accent-strong); color: #fff; }
+.secondary { border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); }
+.danger { border: 1px solid #b3261e; background: #b3261e; color: #fff; }

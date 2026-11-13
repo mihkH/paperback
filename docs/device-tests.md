@@ -27,6 +27,9 @@ Fill in Result with Pass / Fail / Partial, and add notes (device model, OS and b
 | 8 | iPhone Safari tab | Lock-screen next / previous work | | |
 | 9 | iPhone home-screen app | Start, lock the screen: all 5 paragraphs play through | | |
 | 10 | iPhone home-screen app | Lock-screen next / previous work | | |
+| 11 | Phone, Library page | Library at 360px: no horizontal scroll, 44px targets | | |
+| 12 | Phone, Library page | Import HTML link | | |
+| 13 | Phone, Library page | Upload PDF → figure snapshots appear | | |
 
 ## Outcome
 
