@@ -5,5 +5,6 @@ import { cleanup } from '@testing-library/react';
 
 afterEach(() => {
   cleanup();
-  localStorage.clear();
+  // api/* tests run in the node environment, where there is no localStorage.
+  if (typeof window !== 'undefined') localStorage.clear();
 });
