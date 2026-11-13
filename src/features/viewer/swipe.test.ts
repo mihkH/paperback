@@ -22,4 +22,12 @@ describe('useItemScale', () => {
     rerender({ id: 'f2' });
     expect(result.current.get()).toBe(1);
   });
+
+  it('reads 1 when returning to an item that was zoomed before leaving it', () => {
+    const { result, rerender } = renderHook(({ id }) => useItemScale(id), { initialProps: { id: 'f1' } });
+    result.current.set(3);
+    rerender({ id: 'f2' });
+    rerender({ id: 'f1' });
+    expect(result.current.get()).toBe(1);
+  });
 });

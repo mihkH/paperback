@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 export const SWIPE_CLOSE_PX = 120;
 
@@ -11,6 +11,10 @@ export function shouldCloseOnSwipe(startY: number, endY: number, scale: number, 
 /** Tracks the zoom scale of the current item; a different item always reads as scale 1. */
 export function useItemScale(itemId: string) {
   const record = useRef<{ id: string; value: number }>({ id: itemId, value: 1 });
+  // A remounted wrapper starts at scale 1 and fires no onTransformed, so reset on every id change.
+  useEffect(() => {
+    record.current = { id: itemId, value: 1 };
+  }, [itemId]);
   const get = useCallback(() => (record.current.id === itemId ? record.current.value : 1), [itemId]);
   const set = useCallback(
     (value: number) => {
