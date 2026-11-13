@@ -92,4 +92,20 @@ describe('createBrowserEngine', () => {
     expect(spoken.at(-1)?.text).toBe('One.');
     expect(states.at(-1)).toBe('playing');
   });
+
+  it('dispose cancels speech and ignores later utterance ends', () => {
+    const { synth, raw, finishCurrent } = makeSynth();
+    const engine = createBrowserEngine({ synth });
+    const starts: number[] = [];
+    const end = vi.fn();
+    engine.on('itemstart', (i) => starts.push(i));
+    engine.on('end', end);
+    engine.play([item(0, 'One. Two.'), item(1, 'Three.')], 0);
+    engine.dispose();
+    expect(raw.cancel).toHaveBeenCalled();
+    finishCurrent();
+    expect(raw.speak).toHaveBeenCalledTimes(1);
+    expect(starts).toEqual([0]);
+    expect(end).not.toHaveBeenCalled();
+  });
 });

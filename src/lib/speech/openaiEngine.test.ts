@@ -266,4 +266,19 @@ describe('createOpenAIEngine', () => {
     expect(audio.src).toBe('');
     expect(urlCount - revoked.length).toBe(0);
   });
+
+  it('dispose stops playback and removes its audio listeners', async () => {
+    const { audio, engine, starts, end } = setup();
+    engine.play([item(0), item(1)], 0);
+    await flush();
+    engine.dispose();
+    const before = starts.length;
+    audio.fireEnded();
+    await flush();
+    expect(starts.length).toBe(before);
+    expect(end).not.toHaveBeenCalled();
+    engine.play([item(0)], 0);
+    await flush();
+    expect(starts.length).toBe(before);
+  });
 });

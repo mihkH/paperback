@@ -29,6 +29,8 @@ export interface SpeechEngine {
   skipTo(index: number): void;
   setRate(rate: number): void;
   on<K extends keyof SpeechEngineEvents>(k: K, fn: SpeechEngineEvents[K]): () => void;
+  /** Stops playback, removes listeners added to shared elements, and makes the engine inert. */
+  dispose(): void;
   readonly kind: 'browser' | 'openai';
 }
 

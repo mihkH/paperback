@@ -57,6 +57,7 @@ export function createOpenAIEngine(opts: {
   let pendingAnnounce = false;
   let unlocked = false;
   let state: SpeechState = 'idle';
+  let disposed = false;
   let rate = 1;
   let gen = 0; // bumped whenever in-flight work must be ignored
   const slots = new Map<number, Slot>();
@@ -187,8 +188,8 @@ export function createOpenAIEngine(opts: {
     audio.load();
   };
 
-  audio.addEventListener('ended', () => {
-    if (!ready) return;
+  const onEnded = () => {
+    if (disposed || !ready) return;
     const next = cursor + 1;
     if (next >= segments.length) {
       wantPlaying = false;
@@ -201,26 +202,33 @@ export function createOpenAIEngine(opts: {
     }
     if (segments[next].item !== segments[cursor].item) pendingAnnounce = true;
     startSegment(next);
-  });
+  };
 
-  audio.addEventListener('error', () => {
+  const onError = () => {
+    if (disposed) return;
     if (ready && state !== 'idle') fail(cursor, new SpeechError('unknown', 'Audio could not be played'));
-  });
+  };
 
   // The OS can pause the element itself (audio focus loss, headphones unplugged).
-  audio.addEventListener('pause', () => {
+  const onPause = () => {
+    if (disposed) return;
     // `pause` is dispatched async; skip it if we already moved on and called play() again.
     if (ready && wantPlaying && audio.paused && !audio.ended) {
       wantPlaying = false;
       setState('paused');
     }
-  });
+  };
+
+  audio.addEventListener('ended', onEnded);
+  audio.addEventListener('error', onError);
+  audio.addEventListener('pause', onPause);
 
   return {
     kind: 'openai',
     on,
 
     play(items: SpeechItem[], startIndex: number) {
+      if (disposed) return;
       releaseAll();
       segments = [];
       firstSegOfItem = [];
@@ -282,6 +290,15 @@ export function createOpenAIEngine(opts: {
       pendingAnnounce = false;
       emit('itemstart', index);
       setState('paused');
+    },
+
+    dispose() {
+      if (disposed) return;
+      this.stop();
+      disposed = true;
+      audio.removeEventListener('ended', onEnded);
+      audio.removeEventListener('error', onError);
+      audio.removeEventListener('pause', onPause);
     },
 
     setRate(r: number) {

@@ -22,6 +22,7 @@ export function createBrowserEngine(opts: { synth?: SpeechSynthesis; voiceName?:
   let state: SpeechState = 'idle';
   let rate = 1;
   let announced = -1; // last item that fired itemstart
+  let disposed = false;
   let gen = 0; // bumped on cancel so stale onend/onerror callbacks are ignored
 
   const setState = (s: SpeechState) => {
@@ -92,6 +93,7 @@ export function createBrowserEngine(opts: { synth?: SpeechSynthesis; voiceName?:
     on,
 
     play(items: SpeechItem[], startIndex: number) {
+      if (disposed) return;
       const synth = getSynth();
       if (!synth) {
         emit('error', new SpeechError('unsupported', 'Speech synthesis is not available'));
@@ -139,6 +141,12 @@ export function createBrowserEngine(opts: { synth?: SpeechSynthesis; voiceName?:
         announced = index;
         emit('itemstart', index);
       }
+    },
+
+    dispose() {
+      if (disposed) return;
+      this.stop();
+      disposed = true;
     },
 
     setRate(r: number) {
