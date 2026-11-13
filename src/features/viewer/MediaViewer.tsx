@@ -3,12 +3,11 @@ import { TransformComponent, TransformWrapper } from 'react-zoom-pan-pinch';
 import { useFocusTrap } from '../../components/ui/useFocusTrap';
 import type { Block } from '../../lib/parsing/model';
 import styles from './MediaViewer.module.css';
+import { shouldCloseOnSwipe, useItemScale } from './swipe';
 import { useMediaSrc } from './useMediaSrc';
 
 type Item = Extract<Block, { kind: 'figure' | 'table' }>;
 type Props = { items: Item[]; startIndex: number; onClose(): void };
-
-const SWIPE_CLOSE_PX = 120;
 
 function isHttp(url: string | undefined): url is string {
   return !!url && /^https?:\/\//i.test(url);
@@ -52,10 +51,10 @@ export function MediaViewer({ items, startIndex, onClose }: Props) {
   const [captionOpen, setCaptionOpen] = useState(() => !window.matchMedia?.('(max-width: 599px)').matches);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const scale = useRef(1);
   const swipe = useRef<{ x: number; y: number; id: number } | null>(null);
   const titleId = useId();
   const item = items[index];
+  const scale = useItemScale(item?.id ?? '');
 
   useFocusTrap(dialogRef, closeRef);
 
@@ -76,14 +75,13 @@ export function MediaViewer({ items, startIndex, onClose }: Props) {
   if (!item) return null;
 
   const onPointerDown = (e: ReactPointerEvent) => {
-    swipe.current = scale.current <= 1 && e.isPrimary ? { x: e.clientX, y: e.clientY, id: e.pointerId } : null;
+    swipe.current = scale.get() <= 1 && e.isPrimary ? { x: e.clientX, y: e.clientY, id: e.pointerId } : null;
   };
   const onPointerUp = (e: ReactPointerEvent) => {
     const start = swipe.current;
     swipe.current = null;
-    if (!start || start.id !== e.pointerId || scale.current > 1) return;
-    const dy = e.clientY - start.y;
-    if (dy > SWIPE_CLOSE_PX && dy > Math.abs(e.clientX - start.x)) onClose();
+    if (!start || start.id !== e.pointerId) return;
+    if (shouldCloseOnSwipe(start.y, e.clientY, scale.get(), e.clientX - start.x)) onClose();
   };
 
   const name = item.label ?? (item.kind === 'table' ? 'Table' : 'Figure');
@@ -96,7 +94,7 @@ export function MediaViewer({ items, startIndex, onClose }: Props) {
         maxScale={6}
         doubleClick={{ step: 1.5 }}
         onTransformed={(_, state) => {
-          scale.current = state.scale;
+          scale.set(state.scale);
         }}
       >
         {({ zoomIn, zoomOut, resetTransform }) => (
