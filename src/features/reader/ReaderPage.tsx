@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
 import { Spinner } from '../../components/ui/Spinner';
-import { allBlocks } from '../../lib/parsing/model';
+import { allBlocks, type Block } from '../../lib/parsing/model';
+import { MediaViewer } from '../viewer/MediaViewer';
 import { useLibraryStore } from '../library/libraryStore';
 import { PlayerBar } from '../player/PlayerBar';
 import { usePlayerStore } from '../player/playerStore';
@@ -29,8 +30,18 @@ export function ReaderPage() {
   const [contentsOpen, setContentsOpen] = useState(false);
   const [dismissedFor, setDismissedFor] = useState<string | null>(null);
   const resumeDismissed = dismissedFor === paperId;
-  // Task 17 (media viewer) reads this.
-  const [, setOpenMediaId] = useState<string | null>(null);
+  const [openMediaId, setOpenMediaId] = useState<string | null>(null);
+  const mediaItems = useMemo(
+    () =>
+      paper
+        ? allBlocks(paper)
+            .map(({ block }) => block)
+            .filter((b): b is Extract<Block, { kind: 'figure' | 'table' }> => b.kind === 'figure' || b.kind === 'table')
+        : [],
+    [paper],
+  );
+  const mediaStart = openMediaId ? mediaItems.findIndex((b) => b.id === openMediaId) : -1;
+  const closeMedia = useCallback(() => setOpenMediaId(null), []);
 
   const currentBlockId = paper && playerPaperId === paper.id ? playerBlockId : null;
   const { away, backToCurrent } = useFollowCurrent(currentBlockId);
@@ -110,6 +121,7 @@ export function ReaderPage() {
           onOpenMedia={setOpenMediaId}
         />
       ))}
+      {mediaStart >= 0 && <MediaViewer items={mediaItems} startIndex={mediaStart} onClose={closeMedia} />}
       <PlayerBar paper={paper} />
       {away && <BackToCurrentChip onClick={backToCurrent} />}
       {contentsOpen && (
