@@ -6,7 +6,7 @@ import { setMediaPlaybackState, setMediaSession } from '../../lib/speech/mediaSe
 import { useLibraryStore } from '../library/libraryStore';
 import { useProgressStore } from '../reader/progressStore';
 import { useSettingsStore } from '../settings/settingsStore';
-import { getEngine, onEngineReplace } from './engineFactory';
+import { engineSettingsKey, getEngine, onEngineReplace } from './engineFactory';
 
 export type PlayerStatus = 'idle' | 'loading' | 'playing' | 'paused';
 
@@ -50,6 +50,8 @@ const detach = () => {
 };
 // Unsubscribe from an engine before the factory disposes it, so its final events are not seen.
 onEngineReplace(detach);
+
+let resyncRef: (wasPlaying: boolean) => void = () => {};
 
 export const usePlayerStore = create<State>((set, get) => {
   const updateProgress = (paperId: string, blockId: string) => {
@@ -120,6 +122,13 @@ export const usePlayerStore = create<State>((set, get) => {
     startPlayback(engine, items, index);
   };
 
+  resyncRef = (wasPlaying) => {
+    const { items, index } = get();
+    const engine = attach();
+    startPlayback(engine, items, index);
+    if (!wasPlaying) engine.pause();
+  };
+
   return {
     paperId: null,
     mode: 'all',
@@ -184,8 +193,29 @@ export const usePlayerStore = create<State>((set, get) => {
     switchToBrowserVoice() {
       const { items, index } = get();
       set({ error: null });
-      useSettingsStore.getState().set({ engine: 'browser' });
+      switching = true;
+      try {
+        useSettingsStore.getState().set({ engine: 'browser' });
+      } finally {
+        switching = false;
+      }
+      lastEngineKey = engineSettingsKey();
       startPlayback(attach(), items, index);
     },
   };
+});
+
+let switching = false;
+let lastEngineKey = engineSettingsKey();
+
+// Settings that select the engine changed mid-session: replace the engine now so the
+// store never points at a queue the live engine doesn't have.
+useSettingsStore.subscribe(() => {
+  const key = engineSettingsKey();
+  if (key === lastEngineKey || switching) return;
+  lastEngineKey = key;
+  const { status, items } = usePlayerStore.getState();
+  if (status === 'idle' || items.length === 0) return;
+  const wasPlaying = status === 'playing' || status === 'loading';
+  resyncRef(wasPlaying);
 });

@@ -41,6 +41,10 @@ export async function requestWakeLock(): Promise<void> {
 
 export async function releaseWakeLock(): Promise<void> {
   wanted = false;
+  if (listening) {
+    document.removeEventListener('visibilitychange', onVisibility);
+    listening = false;
+  }
   const s = sentinel;
   sentinel = null;
   if (s) {

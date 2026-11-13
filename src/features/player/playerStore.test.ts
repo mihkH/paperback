@@ -10,7 +10,7 @@ import {
 import { useLibraryStore } from '../library/libraryStore';
 import { useProgressStore } from '../reader/progressStore';
 import { useSettingsStore } from '../settings/settingsStore';
-import { __setEngineForTests } from './engineFactory';
+import { __setEngineBuilderForTests, __setEngineForTests } from './engineFactory';
 import { usePlayerStore } from './playerStore';
 
 function fakeEngine(kind: 'browser' | 'openai' = 'browser') {
@@ -85,6 +85,7 @@ beforeEach(() => {
 
 afterEach(() => {
   __setEngineForTests(null);
+  __setEngineBuilderForTests(null);
   vi.useRealTimers();
 });
 
@@ -236,5 +237,51 @@ describe('playerStore', () => {
     expect(fake.raw.stop).toHaveBeenCalled();
     const s = usePlayerStore.getState();
     expect(s).toMatchObject({ status: 'idle', paperId: 'p1', items: [], currentBlockId: null });
+  });
+
+  it('a voice change during playback replaces the engine and plays from the current index', () => {
+    useSettingsStore.setState({ engine: 'openai', openaiKey: 'sk-x', openaiVoice: 'coral' });
+    const old = fakeEngine('openai');
+    __setEngineForTests(old.engine);
+    usePlayerStore.getState().playAll(paper);
+    old.emit('itemstart', 2);
+    old.emit('statechange', 'playing');
+    const items = usePlayerStore.getState().items;
+
+    const next = fakeEngine('openai');
+    __setEngineBuilderForTests(() => next.engine);
+    useSettingsStore.getState().set({ openaiVoice: 'nova' });
+
+    expect(old.raw.dispose).toHaveBeenCalled();
+    expect(next.raw.play).toHaveBeenCalledWith(items, 2);
+    next.emit('statechange', 'playing');
+    expect(usePlayerStore.getState().status).toBe('playing');
+    expect(usePlayerStore.getState().index).toBe(2);
+  });
+
+  it('a key change while paused keeps the index and leaves the new engine paused', () => {
+    useSettingsStore.setState({ engine: 'openai', openaiKey: 'sk-x' });
+    const old = fakeEngine('openai');
+    __setEngineForTests(old.engine);
+    usePlayerStore.getState().playAll(paper);
+    old.emit('itemstart', 2);
+    old.emit('statechange', 'paused');
+
+    const next = fakeEngine('openai');
+    next.raw.pause.mockImplementation(() => next.emit('statechange', 'paused'));
+    __setEngineBuilderForTests(() => next.engine);
+    useSettingsStore.getState().set({ openaiKey: 'sk-y' });
+
+    expect(next.raw.play).toHaveBeenCalledWith(usePlayerStore.getState().items, 2);
+    expect(next.raw.pause).toHaveBeenCalled();
+    expect(usePlayerStore.getState().status).toBe('paused');
+    expect(usePlayerStore.getState().index).toBe(2);
+  });
+
+  it('settings changes while idle do not start playback', () => {
+    const next = fakeEngine();
+    __setEngineBuilderForTests(() => next.engine);
+    useSettingsStore.getState().set({ browserVoice: 'Some Voice' });
+    expect(next.raw.play).not.toHaveBeenCalled();
   });
 });

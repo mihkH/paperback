@@ -10,6 +10,7 @@ function sharedAudio(): HTMLAudioElement {
   return audioEl;
 }
 
+let testBuilder: (() => SpeechEngine) | null = null;
 let current: { key: string; engine: SpeechEngine } | null = null;
 const replaceListeners = new Set<() => void>();
 
@@ -48,7 +49,9 @@ export function getEngine(): SpeechEngine {
   const { key, useOpenAI } = currentKey();
   if (current && current.key === key) return current.engine;
   const s = useSettingsStore.getState();
-  const engine = useOpenAI
+  const engine = testBuilder
+    ? testBuilder()
+    : useOpenAI
     ? createOpenAIEngine({ apiKey: s.openaiKey as string, voice: s.openaiVoice, audio: sharedAudio() })
     : createBrowserEngine({ voiceName: s.browserVoice });
   return install(key, engine);
@@ -61,4 +64,14 @@ export function __setEngineForTests(engine: SpeechEngine | null): void {
   }
   // Cached under the current settings key: changing engine settings still replaces it.
   install(currentKey().key, engine);
+}
+
+/** Tests: build replacement engines with this instead of the real ones. */
+export function __setEngineBuilderForTests(builder: (() => SpeechEngine) | null): void {
+  testBuilder = builder;
+}
+
+/** Key of the settings that select the engine; changes mean the cached engine is stale. */
+export function engineSettingsKey(): string {
+  return currentKey().key;
 }
