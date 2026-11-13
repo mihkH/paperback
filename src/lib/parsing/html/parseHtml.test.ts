@@ -37,6 +37,21 @@ describe('parseHtml (generic)', () => {
     expect(html).not.toMatch(/<script|onclick|style=/i);
   });
 
+  it('does not call the preface Abstract because of an unrelated nav class', () => {
+    const html = fixture('generic-article.html')
+      .replace('<div class="abstract">', '<div>')
+      .replace('<article>', '<nav class="abstract-link"><a href="#">Jump to abstract</a></nav><article>');
+    const doc = parseHtml(html, BASE);
+    expect(doc.sections[0].heading).toBe('Article');
+  });
+
+  it('labels the preface Abstract when it matches citation_abstract meta', () => {
+    const html = fixture('generic-article.html')
+      .replace('<div class="abstract">', '<div>')
+      .replace('</head>', '<meta name="citation_abstract" content="This synthetic abstract summarises a study of cell response in a few plain sentences, and it is long enough"></head>');
+    expect(parseHtml(html, BASE).sections[0].heading).toBe('Abstract');
+  });
+
   it('puts a headingless page into one Article section', () => {
     const doc = parseHtml(fixture('no-headings.html'), BASE);
     expect(doc.sections).toHaveLength(1);
