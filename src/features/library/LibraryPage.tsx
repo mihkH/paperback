@@ -8,6 +8,7 @@ import { AccessCodeDialog } from '../access/AccessCodeDialog';
 import { useAccessStore } from '../access/accessStore';
 import type { ImportError } from '../import/importErrors';
 import { useImport } from '../import/useImport';
+import { useSharedImport } from '../import/useSharedImport';
 import { AddPaperForm } from './AddPaperForm';
 import { ImportStatus } from './ImportStatus';
 import { PaperList } from './PaperList';
@@ -42,7 +43,9 @@ export function LibraryPage() {
     [run, navigate],
   );
 
-  const submitCode = (code: string) => {
+  useSharedImport(start);
+
+  const submitCode =(code: string) => {
     useAccessStore.getState().setCode(code);
     setDismissedError(error);
     if (lastInput.current) void start(lastInput.current);

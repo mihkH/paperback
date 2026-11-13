@@ -30,6 +30,11 @@ Fill in Result with Pass / Fail / Partial, and add notes (device model, OS and b
 | 11 | Phone, Library page | Library at 360px: no horizontal scroll, 44px targets | | |
 | 12 | Phone, Library page | Import HTML link | | |
 | 13 | Phone, Library page | Upload PDF → figure snapshots appear | | |
+| 14 | Android Chrome | Install as app (Android) | | |
+| 15 | Android installed PWA | Share → Paperback with a PDF (Android) | | |
+| 16 | Android installed PWA | Share a link → Paperback (Android) | | |
+| 17 | Phone, installed PWA | Saved paper opens offline | | |
+| 18 | Phone / desktop, preview build | No CSP errors in console during import/read/play | | |
 
 ## Outcome
 

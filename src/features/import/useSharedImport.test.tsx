@@ -1,0 +1,40 @@
+import { renderHook, waitFor } from '@testing-library/react';
+import { createStore, get, set } from 'idb-keyval';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { useSharedImport } from './useSharedImport';
+
+const store = createStore('paperback', 'kv');
+
+describe('useSharedImport', () => {
+  beforeEach(() => {
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('imports a shared url and clears the query', async () => {
+    window.history.replaceState(null, '', '/?shared=url&u=https%3A%2F%2Farxiv.org%2Fabs%2F1234');
+    const run = vi.fn().mockResolvedValue(null);
+    renderHook(() => useSharedImport(run));
+    await waitFor(() => expect(run).toHaveBeenCalledWith({ url: 'https://arxiv.org/abs/1234' }));
+    expect(window.location.search).toBe('');
+  });
+
+  it('imports a shared file from storage and deletes it', async () => {
+    await set('pending-share', new Blob(['%PDF-1.4'], { type: 'application/pdf' }), store);
+    window.history.replaceState(null, '', '/?shared=file');
+    const run = vi.fn().mockResolvedValue(null);
+    renderHook(() => useSharedImport(run));
+    await waitFor(() => expect(run).toHaveBeenCalledTimes(1));
+    const arg = run.mock.calls[0][0] as { file: File };
+    expect(arg.file).toBeInstanceOf(Blob);
+    expect(arg.file.type).toBe('application/pdf');
+    expect(await get('pending-share', store)).toBeUndefined();
+    expect(window.location.search).toBe('');
+  });
+
+  it('does nothing without a shared param', async () => {
+    const run = vi.fn();
+    renderHook(() => useSharedImport(run));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(run).not.toHaveBeenCalled();
+  });
+});
