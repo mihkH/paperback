@@ -52,6 +52,13 @@ describe('parseHtml (generic)', () => {
     expect(parseHtml(html, BASE).sections[0].heading).toBe('Abstract');
   });
 
+  it('matches citation_abstract despite whitespace differences', () => {
+    const html = fixture('generic-article.html')
+      .replace('<div class="abstract"><p>This synthetic abstract summarises', '<div><p>This  synthetic\nabstract   summarises')
+      .replace('</head>', '<meta name="citation_abstract" content="This synthetic abstract summarises a study of cell response in a few plain sentences, and it is long enough"></head>');
+    expect(parseHtml(html, BASE).sections[0].heading).toBe('Abstract');
+  });
+
   it('puts a headingless page into one Article section', () => {
     const doc = parseHtml(fixture('no-headings.html'), BASE);
     expect(doc.sections).toHaveLength(1);

@@ -11,7 +11,7 @@ const HEADING = /^h[1-4]$/;
 const BLOCK_TAGS = new Set(['p', 'figure', 'table']);
 
 const norm80 = (t: string | null | undefined) =>
-  (t ?? '').replace(/s+/g, ' ').trim().slice(0, 80);
+  (t ?? '').replace(/\s+/g, ' ').trim().slice(0, 80);
 
 const markedAbstract = (el: Element | null) => {
   for (let e = el; e && e !== e.ownerDocument.body; e = e.parentElement) {
@@ -26,7 +26,7 @@ function isAbstractPreface(doc: Document, preface: Element[]): boolean {
   const key = norm80(first?.textContent);
   if (!key) return false;
   const metaText = [...doc.querySelectorAll('meta')]
-    .filter((m) => /^(citation_abstract|dc.description)$/i.test(m.getAttribute('name') ?? ''))
+    .filter((m) => /^(citation_abstract|dc\.description)$/i.test(m.getAttribute('name') ?? ''))
     .map((m) => norm80(m.getAttribute('content')));
   if (metaText.includes(key)) return true;
   return [...doc.querySelectorAll('p')].some((p) => norm80(p.textContent) === key && markedAbstract(p));
