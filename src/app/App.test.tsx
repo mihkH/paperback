@@ -14,4 +14,8 @@ describe('AppRoutes', () => {
     render(<MemoryRouter initialEntries={['/settings']}><AppRoutes /></MemoryRouter>);
     expect(screen.getByRole('heading', { name: 'Settings' })).toBeInTheDocument();
   });
+  it('lazy-loads the playback spike at /dev/spike in dev', async () => {
+    render(<MemoryRouter initialEntries={['/dev/spike']}><AppRoutes /></MemoryRouter>);
+    expect(await screen.findByRole('heading', { name: 'Playback spike' })).toBeInTheDocument();
+  });
 });
