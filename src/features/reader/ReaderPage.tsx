@@ -1,3 +1,125 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { Button } from '../../components/ui/Button';
+import { Spinner } from '../../components/ui/Spinner';
+import { allBlocks } from '../../lib/parsing/model';
+import { useLibraryStore } from '../library/libraryStore';
+import { usePlayerStore } from '../player/playerStore';
+import { BackToCurrentChip } from './BackToCurrentChip';
+import { CompletenessBanner } from './CompletenessBanner';
+import { ContentsSheet } from './ContentsSheet';
+import { PaperHeader } from './PaperHeader';
+import styles from './ReaderPage.module.css';
+import { ResumePrompt } from './ResumePrompt';
+import { SectionView } from './SectionView';
+import { useFollowCurrent } from './useFollowCurrent';
+import { usePaper } from './usePaper';
+import { useProgressStore } from './progressStore';
+
 export function ReaderPage() {
-  return <h1>Reader</h1>;
+  const { paperId } = useParams();
+  const { paper, loading } = usePaper(paperId);
+  const touch = useLibraryStore((s) => s.touch);
+  const progress = useProgressStore((s) => (paperId ? s.byPaper[paperId] : undefined));
+  const playAll = usePlayerStore((s) => s.playAll);
+  const playBlock = usePlayerStore((s) => s.playBlock);
+  const playerPaperId = usePlayerStore((s) => s.paperId);
+  const playerBlockId = usePlayerStore((s) => s.currentBlockId);
+  const [contentsOpen, setContentsOpen] = useState(false);
+  const [dismissedFor, setDismissedFor] = useState<string | null>(null);
+  const resumeDismissed = dismissedFor === paperId;
+  // Task 17 (media viewer) reads this.
+  const [, setOpenMediaId] = useState<string | null>(null);
+
+  const currentBlockId = paper && playerPaperId === paper.id ? playerBlockId : null;
+  const { away, backToCurrent } = useFollowCurrent(currentBlockId);
+
+  useEffect(() => {
+    if (paperId) touch(paperId);
+  }, [paperId, touch]);
+
+  const resume = useMemo(() => {
+    if (!paper || !progress) return null;
+    const hit = allBlocks(paper).find(({ block }) => block.id === progress.blockId);
+    if (!hit) return null;
+    const paragraphs = hit.section.blocks.filter((b) => b.kind === 'paragraph');
+    const pos = paragraphs.findIndex((b) => b.id === progress.blockId);
+    return { blockId: progress.blockId, section: hit.section, paragraph: pos >= 0 ? pos + 1 : undefined };
+  }, [paper, progress]);
+
+  // Progress pointing at a block that no longer exists is dropped silently.
+  useEffect(() => {
+    if (paper && progress && !resume) useProgressStore.getState().clear(paper.id);
+  }, [paper, progress, resume]);
+
+  if (loading) {
+    return (
+      <div className={styles.status}>
+        <Spinner />
+      </div>
+    );
+  }
+  if (!paper) {
+    return (
+      <div className={styles.status}>
+        <p>This paper isn&apos;t in your library any more.</p>
+        <Link to="/">Back to library</Link>
+      </div>
+    );
+  }
+
+  const scrollTo = (id: string, block: ScrollLogicalPosition) => {
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    document.getElementById(id)?.scrollIntoView({ block, behavior: reduce ? 'auto' : 'smooth' });
+  };
+
+  return (
+    <div className={styles.page}>
+      <PaperHeader paper={paper} />
+      <CompletenessBanner completeness={paper.completeness} />
+      <div className={styles.toolbar}>
+        <Button variant="primary" onClick={() => playAll(paper, resume?.blockId)}>
+          Play all
+        </Button>
+        <Button onClick={() => setContentsOpen(true)}>Contents</Button>
+      </div>
+      {resume && !resumeDismissed && (
+        <ResumePrompt
+          section={resume.section}
+          paragraph={resume.paragraph}
+          onContinue={() => {
+            setDismissedFor(paper.id);
+            scrollTo(resume.blockId, 'center');
+            playAll(paper, resume.blockId);
+          }}
+          onStartOver={() => {
+            setDismissedFor(paper.id);
+            useProgressStore.getState().clear(paper.id);
+          }}
+        />
+      )}
+      {paper.sections.map((section) => (
+        <SectionView
+          key={section.id}
+          section={section}
+          paper={paper}
+          currentBlockId={currentBlockId}
+          onPlayBlock={(blockId) => playBlock(paper, blockId)}
+          onPlayFrom={(blockId) => playAll(paper, blockId)}
+          onOpenMedia={setOpenMediaId}
+        />
+      ))}
+      {away && <BackToCurrentChip onClick={backToCurrent} />}
+      {contentsOpen && (
+        <ContentsSheet
+          sections={paper.sections}
+          onClose={() => setContentsOpen(false)}
+          onSelect={(id) => {
+            setContentsOpen(false);
+            scrollTo(id, 'start');
+          }}
+        />
+      )}
+    </div>
+  );
 }

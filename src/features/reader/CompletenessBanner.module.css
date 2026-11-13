@@ -1,0 +1,20 @@
+.banner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-accent-strong);
+  border-radius: var(--radius);
+  background: var(--color-highlight-bg);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+}
+.text { margin: 0; }
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
+  color: var(--color-text);
+  font-weight: 600;
+}
