@@ -20,14 +20,14 @@ export function setMediaPlaybackState(state: MediaSessionPlaybackState): void {
  * (iOS can drop the handlers). `state` defaults to 'playing'.
  */
 export function setMediaSession(
-  meta: { title: string; artist: string },
+  meta: { title: string; artist: string; album?: string },
   handlers: MediaHandlers,
   state: MediaSessionPlaybackState = 'playing',
 ): void {
   const ms = session();
   if (!ms) return;
   if (typeof MediaMetadata !== 'undefined') {
-    ms.metadata = new MediaMetadata({ title: meta.title, artist: meta.artist });
+    ms.metadata = new MediaMetadata({ title: meta.title, artist: meta.artist, album: meta.album ?? '' });
   }
   for (const action of ['play', 'pause', 'previoustrack', 'nexttrack'] as const) {
     try {

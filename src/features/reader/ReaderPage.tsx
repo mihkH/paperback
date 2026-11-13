@@ -4,6 +4,7 @@ import { Button } from '../../components/ui/Button';
 import { Spinner } from '../../components/ui/Spinner';
 import { allBlocks } from '../../lib/parsing/model';
 import { useLibraryStore } from '../library/libraryStore';
+import { PlayerBar } from '../player/PlayerBar';
 import { usePlayerStore } from '../player/playerStore';
 import { BackToCurrentChip } from './BackToCurrentChip';
 import { CompletenessBanner } from './CompletenessBanner';
@@ -109,6 +110,7 @@ export function ReaderPage() {
           onOpenMedia={setOpenMediaId}
         />
       ))}
+      <PlayerBar paper={paper} />
       {away && <BackToCurrentChip onClick={backToCurrent} />}
       {contentsOpen && (
         <ContentsSheet

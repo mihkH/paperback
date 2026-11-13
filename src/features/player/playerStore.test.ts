@@ -164,6 +164,26 @@ describe('playerStore', () => {
     expect(usePlayerStore.getState().status).toBe('playing');
   });
 
+  it('keeps navigator.mediaSession accurate: paused stays paused across itemstart, section shown', () => {
+    const fakeSession = { playbackState: 'none', metadata: null as unknown, setActionHandler: vi.fn() };
+    vi.stubGlobal('MediaMetadata', class { constructor(public init: unknown) { Object.assign(this, init as object); } });
+    Object.defineProperty(navigator, 'mediaSession', { value: fakeSession, configurable: true });
+    try {
+      usePlayerStore.getState().playAll(paper);
+      fake.emit('itemstart', 0);
+      fake.emit('statechange', 'playing');
+      expect(fakeSession.playbackState).toBe('playing');
+      fake.emit('statechange', 'paused');
+      expect(fakeSession.playbackState).toBe('paused');
+      fake.emit('itemstart', 1);
+      expect(fakeSession.playbackState).toBe('paused');
+      expect((fakeSession.metadata as { album: string }).album).toBe('Intro');
+    } finally {
+      delete (navigator as unknown as Record<string, unknown>).mediaSession;
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('an auth error pauses, keeps the index and shows the plain message', () => {
     usePlayerStore.getState().playAll(paper);
     fake.emit('itemstart', 2);

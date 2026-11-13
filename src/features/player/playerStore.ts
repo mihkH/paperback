@@ -20,6 +20,9 @@ export const ERROR_MESSAGES: Record<SpeechErrorCode, string> = {
 
 const RESTART_AFTER_MS = 3000;
 
+const mediaState = (s: PlayerStatus): 'playing' | 'paused' | 'none' =>
+  s === 'playing' || s === 'loading' ? 'playing' : s === 'paused' ? 'paused' : 'none';
+
 type State = {
   paperId: string | null;
   mode: 'all' | 'single';
@@ -70,14 +73,17 @@ export const usePlayerStore = create<State>((set, get) => {
   const announce = () => {
     const paper = currentPaper;
     if (!paper) return;
+    const blockId = get().currentBlockId;
+    const section = allBlocks(paper).find(({ block }) => block.id === blockId)?.section;
     setMediaSession(
-      { title: paper.title, artist: paper.authors.join(', ') },
+      { title: paper.title, artist: paper.authors.join(', '), album: section?.heading },
       {
         play: () => get().toggle(),
         pause: () => get().toggle(),
         previoustrack: () => get().previous(),
         nexttrack: () => get().next(),
       },
+      mediaState(get().status),
     );
   };
 
@@ -98,7 +104,7 @@ export const usePlayerStore = create<State>((set, get) => {
       }),
       engine.on('statechange', (s) => {
         set({ status: s });
-        setMediaPlaybackState(s === 'playing' || s === 'loading' ? 'playing' : s === 'paused' ? 'paused' : 'none');
+        setMediaPlaybackState(mediaState(s));
       }),
       engine.on('error', (e) => {
         set({ status: 'paused', error: { code: e.code, message: ERROR_MESSAGES[e.code] } });
