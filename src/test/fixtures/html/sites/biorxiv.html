@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" xmlns="http://www.w3.org/1999/xhtml" xmlns:mml="http://www.w3.org/1998/Math/MathML"><head prefix="og: http://ogp.me/ns# article: http://ogp.me/ns/article# book: http://ogp.me/ns/book#">
+    
+
+
+
+
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="lH38pX61A6XH6RNu01u4WWWT9UnF9WhcST6isHEJv-I">
+
+
+<meta name="type" content="article">
+<meta name="category" content="article">
+<meta name="HW.identifier" content="/biorxiv/early/2020/03/22/2020.03.22.002386.atom">
+<meta name="HW.pisa" content="biorxiv;2020.03.22.002386v1">
+<meta name="DC.Format" content="text/html">
+<meta name="DC.Language" content="en">
+<meta name="DC.Title" content="A SARS-CoV-2-Human Protein-Protein Interaction Map Reveals Drug Targets and Potential Drug-Repurposing">
+<meta name="DC.Identifier" content="10.1101/2020.03.22.002386">
+<meta name="DC.Date" content="2020-03-22">
+<meta name="DC.Publisher" content="Cold Spring Harbor Laboratory">
+<meta name="DC.Rights" content="© 2020, Posted by Cold Spring Harbor Laboratory. This pre-print is available under a Creative Commons License (Attribution 4.0 International), CC BY 4.0, as described at http://creativecommons.org/licenses/by/4.0/">
+<meta name="DC.AccessRights" content="restricted">
+<meta name="DC.Description" content="An outbreak of the novel coronavirus SARS-CoV-2, the causative agent of COVID-19 respiratory disease, has infected over 290,000 people since the end of 2019, killed over 12,000, and caused worldwide social and economic disruption[1][1],[2][2]. There are currently no antiviral drugs with proven efficacy nor are there vaccines for its prevention. Unfortunately, the scientific community has little knowledge of the molecular details of SARS-CoV-2 infection. To illuminate this, we cloned, tagged and expressed 26 of the 29 viral proteins in human cells and identified the human proteins physically associated with each using affinity-purification mass spectrometry (AP-MS), which identified 332 high confidence SARS-CoV-2-human protein-protein interactions (PPIs). Among these, we identify 66 druggable human proteins or host factors targeted by 69 existing FDA-approved drugs, drugs in clinical trials and/or preclinical compounds, that we are currently evaluating for efficacy in live SARS-CoV-2 infection assays. The identification of host dependency factors mediating virus infection may provide key insights into effective molecular targets for developing broadly acting antiviral therapeutics against SARS-CoV-2 and other deadly coronavirus strains.
+
+*   HC-PPIs
+    :   High confidence protein-protein interactions
+    PPIs
+    :   protein-protein interaction
+    AP-MS
+    :   affinity purification-mass spectrometry
+    COVID-19
+    :   Coronavirus Disease-2019
+    ACE2
+    :   angiotensin converting enzyme 2
+    Orf
+    :   open reading frame
+    Nsp3
+    :   papain-like protease
+    Nsp5
+    :   main protease
+    Nsp
+    :   nonstructural protein
+    TPM
+    :   transcripts per million
+
+ [1]: #ref-1
+ [2]: #ref-2">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<meta name="article:published_time" content="2020-03-22">
+<meta name="article:section" content="New Results">
+<meta name="citation_title" content="A SARS-CoV-2-Human Protein-Protein Interaction Map Reveals Drug Targets and Potential Drug-Repurposing">
+
+<meta name="citation_journal_title" content="bioRxiv">
+<meta name="citation_publisher" content="Cold Spring Harbor Laboratory">
+<meta name="citation_publication_date" content="2020/01/01">
+<meta name="citation_mjid" content="biorxiv;2020.03.22.002386v1">
+<meta name="citation_id" content="2020.03.22.002386v1">
+<meta name="citation_public_url" content="https://www.biorxiv.org/content/10.1101/2020.03.22.002386v1">
+<meta name="citation_abstract_html_url" content="https://www.biorxiv.org/content/10.1101/2020.03.22.002386v1.abstract">
+<meta name="citation_full_html_url" content="https://www.biorxiv.org/content/10.1101/2020.03.22.002386v1.full">
+<meta name="citation_pdf_url" content="https://www.biorxiv.org/content/biorxiv/early/2020/03/22/2020.03.22.002386.full.pdf">
+<meta name="citation_doi" content="10.1101/2020.03.22.002386">
+<meta name="citation_num_pages" content="45">
+<meta name="citation_article_type" content="Article">
+<meta name="citation_section" content="New Results">
+<meta name="citation_firstpage" content="2020.03.22.002386">
+<meta name="citation_author" content="David E. Gordon">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author" content="Gwendolyn M. Jang">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0001-7806-9874">
+<meta name="citation_author" content="Mehdi Bouhaddou">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-9526-1427">
+<meta name="citation_author" content="Jiewei Xu">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-8647-4172">
+<meta name="citation_author" content="Kirsten Obernier">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-4025-1299">
+<meta name="citation_author" content="Matthew J. O’Meara">
+<meta name="citation_author_institution" content="Department of Computational Medicine and Bioinformatics, University of Michigan">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-3128-5331">
+<meta name="citation_author" content="Jeffrey Z. Guo">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author" content="Danielle L. Swaney">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0001-6119-6084">
+<meta name="citation_author" content="Tia A. Tummino">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="Department of Pharmaceutical Chemistry, University of California">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0001-9155-820X">
+<meta name="citation_author" content="Ruth Hüttenhain">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-0896-5910">
+<meta name="citation_author" content="Robyn M. Kaake">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-8341-3067">
+<meta name="citation_author" content="Alicia L. Richards">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-4869-2945">
+<meta name="citation_author" content="Beril Tutuncuoglu">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-5458-2988">
+<meta name="citation_author" content="Helene Foussard">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author" content="Jyoti Batra">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-2335-0607">
+<meta name="citation_author" content="Kelsey Haas">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-1463-6726">
+<meta name="citation_author" content="Maya Modak">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-0670-6683">
+<meta name="citation_author" content="Minkyu Kim">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0001-9317-1658">
+<meta name="citation_author" content="Paige Haas">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0001-8303-457X">
+<meta name="citation_author" content="Benjamin J. Polacco">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0003-1570-9234">
+<meta name="citation_author" content="Hannes Braberg">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-7070-2257">
+<meta name="citation_author" content="Jacqueline M. Fabius">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author" content="Manon Eckhardt">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0001-8143-6129">
+<meta name="citation_author" content="Margaret Soucheray">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-0370-6653">
+<meta name="citation_author" content="Melanie J. Bennett">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author" content="Merve Cakir">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0003-1803-5693">
+<meta name="citation_author" content="Michael J McGregor">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0001-5281-5736">
+<meta name="citation_author" content="Qiongyu Li">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0003-3654-0378">
+<meta name="citation_author" content="Zun Zar Chi Naing">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-6320-5084">
+<meta name="citation_author" content="Yuan Zhou">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-1393-5476">
+<meta name="citation_author" content="Shiming Peng">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="Department of Pharmaceutical Chemistry, University of California">
+<meta name="citation_author" content="Ilsa T. Kirby">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_institution" content="Howard Hughes Medical Institute">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0001-6120-7011">
+<meta name="citation_author" content="James E. Melnyk">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_institution" content="Howard Hughes Medical Institute">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0003-1915-8089">
+<meta name="citation_author" content="John S. Chorba">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_institution" content="Howard Hughes Medical Institute">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-6397-6348">
+<meta name="citation_author" content="Kevin Lou">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_institution" content="Howard Hughes Medical Institute">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0003-4939-4381">
+<meta name="citation_author" content="Shizhong A. Dai">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_institution" content="Howard Hughes Medical Institute">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0001-9679-2353">
+<meta name="citation_author" content="Wenqi Shen">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_institution" content="Howard Hughes Medical Institute">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-8657-4931">
+<meta name="citation_author" content="Ying Shi">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_institution" content="Howard Hughes Medical Institute">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-9263-4320">
+<meta name="citation_author" content="Ziyang Zhang">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_institution" content="Howard Hughes Medical Institute">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0003-0541-7211">
+<meta name="citation_author" content="Inigo Barrio-Hernandez">
+<meta name="citation_author_institution" content="European Molecular Biology Laboratory (EMBL), European Bioinformatics Institute, Wellcome Genome Campus">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-5686-0451">
+<meta name="citation_author" content="Danish Memon">
+<meta name="citation_author_institution" content="European Molecular Biology Laboratory (EMBL), European Bioinformatics Institute, Wellcome Genome Campus">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-1365-0710">
+<meta name="citation_author" content="Claudia Hernandez-Armenta">
+<meta name="citation_author_institution" content="European Molecular Biology Laboratory (EMBL), European Bioinformatics Institute, Wellcome Genome Campus">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0003-1510-1253">
+<meta name="citation_author" content="Christopher J.P. Mathy">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="Department of Bioengineering and Therapeutic Sciences, University of California">
+<meta name="citation_author_institution" content="The UC Berkeley-UCSF Graduate Program in Bioengineering, University of California San Francisco">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-5546-9733">
+<meta name="citation_author" content="Tina Perica">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="Department of Bioengineering and Therapeutic Sciences, University of California">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0003-3152-8425">
+<meta name="citation_author" content="Kala B. Pilla">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="Department of Bioengineering and Therapeutic Sciences, University of California">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-8327-1687">
+<meta name="citation_author" content="Sai J. Ganesan">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="Department of Bioengineering and Therapeutic Sciences, University of California">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-8335-2866">
+<meta name="citation_author" content="Daniel J. Saltzberg">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="Department of Bioengineering and Therapeutic Sciences, University of California">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0001-8641-6194">
+<meta name="citation_author" content="Rakesh Ramachandran">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="Department of Bioengineering and Therapeutic Sciences, University of California">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0001-7196-5078">
+<meta name="citation_author" content="Xi Liu">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="Department of Pharmaceutical Chemistry, University of California">
+<meta name="citation_author" content="Sara B. Rosenthal">
+<meta name="citation_author_institution" content="Center for Computational Biology and Bioinformatics, Department of Medicine, University of California San Diego">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-6548-9658">
+<meta name="citation_author" content="Lorenzo Calviello">
+<meta name="citation_author_institution" content="Department of Cell and Tissue Biology, University of California">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-5600-0988">
+<meta name="citation_author" content="Srivats Venkataramanan">
+<meta name="citation_author_institution" content="Department of Cell and Tissue Biology, University of California">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-2507-401X">
+<meta name="citation_author" content="Yizhu Lin">
+<meta name="citation_author_institution" content="Department of Cell and Tissue Biology, University of California">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-6369-8077">
+<meta name="citation_author" content="Stephanie A. Wankowicz">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="Department of Bioengineering and Therapeutic Sciences, University of California">
+<meta name="citation_author_institution" content="Biophysics Graduate Program, University of California">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-4225-7459">
+<meta name="citation_author" content="Markus Bohn">
+<meta name="citation_author_institution" content="Department of Pharmaceutical Chemistry, University of California">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-0369-1922">
+<meta name="citation_author" content="Raphael Trenker">
+<meta name="citation_author_institution" content="Cardiovascular Research Institute, University of California San Francisco">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0003-1748-0517">
+<meta name="citation_author" content="Janet M. Young">
+<meta name="citation_author_institution" content="Division of Basic Sciences, Fred Hutchinson Cancer Research Center">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0001-8220-8427">
+<meta name="citation_author" content="Devin Cavero">
+<meta name="citation_author_institution" content="Medical Scientist Training Program, University of California">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-3830-6625">
+<meta name="citation_author" content="Joe Hiatt">
+<meta name="citation_author_institution" content="Medical Scientist Training Program, University of California">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-5326-2616">
+<meta name="citation_author" content="Theo Roth">
+<meta name="citation_author_institution" content="Medical Scientist Training Program, University of California">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-3970-9573">
+<meta name="citation_author" content="Ujjwal Rathore">
+<meta name="citation_author_institution" content="Medical Scientist Training Program, University of California">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-0329-7431">
+<meta name="citation_author" content="Advait Subramanian">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="George William Hooper Foundation, Department of Microbiology and Immunology">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0003-0557-9771">
+<meta name="citation_author" content="Julia Noack">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="George William Hooper Foundation, Department of Microbiology and Immunology">
+<meta name="citation_author" content="Mathieu Hubert">
+<meta name="citation_author_institution" content="Virus and Immunity Unit, Institut Pasteur">
+<meta name="citation_author" content="Ferdinand Roesch">
+<meta name="citation_author_institution" content="Viral Populations and Pathogenesis Unit, CNRS UMR 3569, Institut Pasteur">
+<meta name="citation_author" content="Thomas Vallet">
+<meta name="citation_author_institution" content="Viral Populations and Pathogenesis Unit, CNRS UMR 3569, Institut Pasteur">
+<meta name="citation_author" content="Björn Meyer">
+<meta name="citation_author_institution" content="Viral Populations and Pathogenesis Unit, CNRS UMR 3569, Institut Pasteur">
+<meta name="citation_author" content="Kris M. White">
+<meta name="citation_author_institution" content="Department for Microbiology, Icahn School of Medicine at Mount Sinai">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0003-0889-0506">
+<meta name="citation_author" content="Lisa Miorin">
+<meta name="citation_author_institution" content="Department for Microbiology, Icahn School of Medicine at Mount Sinai">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0003-0989-3178">
+<meta name="citation_author" content="David Agard">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="Biochemistry &amp; Biophysics and Quantitative Biosciences Institute UCSF 600 16th St San Francisco">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0003-3512-695X">
+<meta name="citation_author" content="Michael Emerman">
+<meta name="citation_author_institution" content="Division of Human Biology, Fred Hutchinson Cancer Research Center">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-4181-6335">
+<meta name="citation_author" content="Davide Ruggero">
+<meta name="citation_author_institution" content="Department of Urology, University of California, San Francisco">
+<meta name="citation_author_institution" content="Helen Diller Family Comprehensive Cancer Center, University of California">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-9444-5865">
+<meta name="citation_author" content="Adolfo García-Sastre">
+<meta name="citation_author_institution" content="Department for Microbiology, Icahn School of Medicine at Mount Sinai">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-6551-1827">
+<meta name="citation_author" content="Natalia Jura">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="Cardiovascular Research Institute, University of California San Francisco">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0001-5129-641X">
+<meta name="citation_author" content="Mark von Zastrow">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Psychiatry">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0003-1375-6926">
+<meta name="citation_author" content="Jack Taunton">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-9627-5898">
+<meta name="citation_author" content="Olivier Schwartz">
+<meta name="citation_author_institution" content="Virus and Immunity Unit, Institut Pasteur">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-0729-1475">
+<meta name="citation_author" content="Marco Vignuzzi">
+<meta name="citation_author_institution" content="Viral Populations and Pathogenesis Unit, CNRS UMR 3569, Institut Pasteur">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-4400-771X">
+<meta name="citation_author" content="Christophe d’Enfert">
+<meta name="citation_author_institution" content="Direction Scientifique, Institut Pasteur">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-6235-3886">
+<meta name="citation_author" content="Shaeri Mukherjee">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="George William Hooper Foundation, Department of Microbiology and Immunology">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0003-3820-0174">
+<meta name="citation_author" content="Matt Jacobson">
+<meta name="citation_author_institution" content="Department of Pharmaceutical Chemistry, University of California">
+<meta name="citation_author" content="Harmit S. Malik">
+<meta name="citation_author_institution" content="Division of Basic Sciences, Fred Hutchinson Cancer Research Center">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0001-6005-0016">
+<meta name="citation_author" content="Danica G. Fujimori">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_institution" content="Department of Pharmaceutical Chemistry, University of California">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-4066-9417">
+<meta name="citation_author" content="Trey Ideker">
+<meta name="citation_author_institution" content="Division of Genetics, Department of Medicine, University of California San Diego">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-1708-8454">
+<meta name="citation_author" content="Charles S. Craik">
+<meta name="citation_author_institution" content="Department of Pharmaceutical Chemistry, University of California">
+<meta name="citation_author_institution" content="Helen Diller Family Comprehensive Cancer Center, University of California">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0001-7704-9185">
+<meta name="citation_author" content="Stephen Floor">
+<meta name="citation_author_institution" content="Department of Cell and Tissue Biology, University of California">
+<meta name="citation_author_institution" content="Helen Diller Family Comprehensive Cancer Center, University of California">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-9965-9694">
+<meta name="citation_author" content="James S. Fraser">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="Department of Bioengineering and Therapeutic Sciences, University of California">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-5080-2859">
+<meta name="citation_author" content="John Gross">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="Department of Pharmaceutical Chemistry, University of California">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-1377-4705">
+<meta name="citation_author" content="Andrej Sali">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="Department of Pharmaceutical Chemistry, University of California">
+<meta name="citation_author_institution" content="Department of Bioengineering and Therapeutic Sciences, University of California">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0003-0435-6197">
+<meta name="citation_author" content="Tanja Kortemme">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="Department of Bioengineering and Therapeutic Sciences, University of California">
+<meta name="citation_author_institution" content="The UC Berkeley-UCSF Graduate Program in Bioengineering, University of California San Francisco">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-8494-680X">
+<meta name="citation_author" content="Pedro Beltrao">
+<meta name="citation_author_institution" content="European Molecular Biology Laboratory (EMBL), European Bioinformatics Institute, Wellcome Genome Campus">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-2724-7703">
+<meta name="citation_author" content="Kevan Shokat">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_institution" content="Howard Hughes Medical Institute">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0001-8590-7741">
+<meta name="citation_author" content="Brian K. Shoichet">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="Department of Pharmaceutical Chemistry, University of California">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0002-6098-7367">
+<meta name="citation_author" content="Nevan J. Krogan">
+<meta name="citation_author_institution" content="QBI COVID-19 Research Group (QCRG)">
+<meta name="citation_author_institution" content="University of California San Francisco, Quantitative Biosciences Institute (QBI)">
+<meta name="citation_author_institution" content="J. David Gladstone Institutes">
+<meta name="citation_author_institution" content="University of California San Francisco, Department of Cellular and Molecular Pharmacology">
+<meta name="citation_author_email" content="nevan.krogan{at}ucsf.edu">
+<meta name="citation_author_orcid" content="http://orcid.org/0000-0003-4902-337X">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<meta name="twitter:title" content="A SARS-CoV-2-Human Protein-Protein Interaction Map Reveals Drug Targets and Potential Drug-Repurposing">
+<meta name="twitter:site" content="{at}biorxivpreprint">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://www.biorxiv.org/sites/default/files/images/biorxiv_logo_homepage7-5-small.png">
+<meta name="twitter:description" content="An outbreak of the novel coronavirus SARS-CoV-2, the causative agent of COVID-19 respiratory disease, has infected over 290,000 people since the end of 2019, killed over 12,000, and caused worldwide social and economic disruption[1][1],[2][2]. There are currently no antiviral drugs with proven efficacy nor are there vaccines for its prevention. Unfortunately, the scientific community has little knowledge of the molecular details of SARS-CoV-2 infection. To illuminate this, we cloned, tagged and expressed 26 of the 29 viral proteins in human cells and identified the human proteins physically associated with each using affinity-purification mass spectrometry (AP-MS), which identified 332 high confidence SARS-CoV-2-human protein-protein interactions (PPIs). Among these, we identify 66 druggable human proteins or host factors targeted by 69 existing FDA-approved drugs, drugs in clinical trials and/or preclinical compounds, that we are currently evaluating for efficacy in live SARS-CoV-2 infection assays. The identification of host dependency factors mediating virus infection may provide key insights into effective molecular targets for developing broadly acting antiviral therapeutics against SARS-CoV-2 and other deadly coronavirus strains.
+
+*   HC-PPIs
+    :   High confidence protein-protein interactions
+    PPIs
+    :   protein-protein interaction
+    AP-MS
+    :   affinity purification-mass spectrometry
+    COVID-19
+    :   Coronavirus Disease-2019
+    ACE2
+    :   angiotensin converting enzyme 2
+    Orf
+    :   open reading frame
+    Nsp3
+    :   papain-like protease
+    Nsp5
+    :   main protease
+    Nsp
+    :   nonstructural protein
+    TPM
+    :   transcripts per million
+
+ [1]: #ref-1
+ [2]: #ref-2">
+<meta name="og-title" property="og:title" content="A SARS-CoV-2-Human Protein-Protein Interaction Map Reveals Drug Targets and Potential Drug-Repurposing">
+<meta name="og-url" property="og:url" content="https://www.biorxiv.org/content/10.1101/2020.03.22.002386v1">
+<meta name="og-site-name" property="og:site_name" content="bioRxiv">
+<meta name="og-description" property="og:description" content="An outbreak of the novel coronavirus SARS-CoV-2, the causative agent of COVID-19 respiratory disease, has infected over 290,000 people since the end of 2019, killed over 12,000, and caused worldwide social and economic disruption[1][1],[2][2]. There are currently no antiviral drugs with proven efficacy nor are there vaccines for its prevention. Unfortunately, the scientific community has little knowledge of the molecular details of SARS-CoV-2 infection. To illuminate this, we cloned, tagged and expressed 26 of the 29 viral proteins in human cells and identified the human proteins physically associated with each using affinity-purification mass spectrometry (AP-MS), which identified 332 high confidence SARS-CoV-2-human protein-protein interactions (PPIs). Among these, we identify 66 druggable human proteins or host factors targeted by 69 existing FDA-approved drugs, drugs in clinical trials and/or preclinical compounds, that we are currently evaluating for efficacy in live SARS-CoV-2 infection assays. The identification of host dependency factors mediating virus infection may provide key insights into effective molecular targets for developing broadly acting antiviral therapeutics against SARS-CoV-2 and other deadly coronavirus strains.
+
+*   HC-PPIs
+    :   High confidence protein-protein interactions
+    PPIs
+    :   protein-protein interaction
+    AP-MS
+    :   affinity purification-mass spectrometry
+    COVID-19
+    :   Coronavirus Disease-2019
+    ACE2
+    :   angiotensin converting enzyme 2
+    Orf
+    :   open reading frame
+    Nsp3
+    :   papain-like protease
+    Nsp5
+    :   main protease
+    Nsp
+    :   nonstructural protein
+    TPM
+    :   transcripts per million
+
+ [1]: #ref-1
+ [2]: #ref-2">
+<meta name="og-type" property="og:type" content="article">
+<meta name="og-image" property="og:image" content="https://www.biorxiv.org/sites/default/files/images/biorxiv_logo_homepage7-5-small.png">
+<meta name="citation_date" content="2020-03-22">
+
+<meta name="description" content="bioRxiv - the preprint server for biology, operated by openRxiv, a nonprofit organization dedicated to advancing scientific communication">
+<meta name="generator" content="Drupal 7 (http://drupal.org)">
+
+
+    <title>A SARS-CoV-2-Human Protein-Protein Interaction Map Reveals Drug Targets and Potential Drug-Repurposing | bioRxiv</title>  
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
+  </head>
+  <body class=""><h1 class="highwire-cite-title" id="page-title">A SARS-CoV-2-Human Protein-Protein Interaction Map Reveals Drug Targets and Potential Drug-Repurposing</h1><div class="panel-pane pane-highwire-article-fulltext"><div class="pane-content"><div class="article fulltext-view "><span class="highwire-journal-article-marker-start"></span><div class="section abstract" id="abstract-1"><h2 class="">ABSTRACT</h2><p id="p-3">An outbreak of the novel coronavirus SARS-CoV-2, the causative agent of COVID-19 respiratory disease, has infected over 290,000 people since the end of 2019, killed over 12,000, and caused worldwide social and economic disruption<sup><a id="xref-ref-1-1" class="xref-bibr" href="#ref-1">1</a>,<a id="xref-ref-2-1" class="xref-bibr" href="#ref-2">2</a></sup>. There are currently no antiviral drugs with proven efficacy nor are there vaccines for its prevention. Unfortunately, the scientific community has little knowledge of the molecular details of SARS-CoV-2 infection. To illuminate this, we cloned, tagged and expressed 26 of the 29 viral proteins in human cells and identified the human proteins physically associated with each using affinity-purification mass spectrometry (AP-MS), which identified 332 high confidence SARS-CoV-2-human protein-protein interactions (PPIs). Among these, we identify 66 druggable human proteins or host factors targeted by 69 existing FDA-approved drugs, drugs in clinical trials and/or preclinical compounds, that we are currently evaluating for efficacy in live SARS-CoV-2 infection assays. The identification of host dependency factors mediating virus infection may provide key insights into effective molecular targets for developing broadly acting antiviral therapeutics against SARS-CoV-2 and other deadly coronavirus strains.</p></div><div class="section" id="sec-1"><h2 class="">MAIN</h2><p id="p-4">The current pandemic of COVID-19 (<span class="underline">Co</span>rona<span class="underline">vi</span>rus <span class="underline">D</span>isease-2019), a respiratory disease that has led to over 290,000 confirmed cases and 12,000 fatalities in over 100 countries since its emergence in late 2019<sup><a id="xref-ref-3-1" class="xref-bibr" href="#ref-3">3</a>,<a id="xref-ref-4-1" class="xref-bibr" href="#ref-4">4</a></sup>, is caused by a novel virus strain, SARS-CoV-2, an enveloped, positive-sense, single-stranded RNA betacoronavirus of the family <em>Coronaviridae</em>. Coronaviruses infecting humans historically included several mild common cold viruses e.g. hCoV-OC43, HKU, 229E<sup><a id="xref-ref-5-1" class="xref-bibr" href="#ref-5">5</a></sup>. However, over the past two decades, highly pathogenic human coronaviruses have emerged, including SARS-CoV in 2002 and 2003 with 8,000 cases worldwide and a death rate of ∼10%, and MERS-CoV in 2012, which caused 2,500 confirmed cases and a fatality rate of 36%<sup><a id="xref-ref-6-1" class="xref-bibr" href="#ref-6">6</a></sup>. Infection with these highly pathogenic coronaviruses can result in Acute Respiratory Distress Syndrome (ARDS), which may lead to long-term reduction in lung function, arrhythmia, and death. Compared to MERS or SARS<sup><a id="xref-ref-7-1" class="xref-bibr" href="#ref-7">7</a>,<a id="xref-ref-8-1" class="xref-bibr" href="#ref-8">8</a></sup>, SARS-CoV-2 appears to spread more efficiently, making it difficult to contain and increasing its pandemic potential. To devise therapeutic strategies to counteract SARS-CoV-2 infection, it is crucial to develop a comprehensive understanding of how this coronavirus hijacks the host during the course of infection, and to apply this knowledge towards developing both new drugs and repurposing existing ones.</p><p id="p-5">So far, no clinically available antiviral drugs have been developed for SARS-CoV, SARS-CoV-2 or MERS-CoV. Clinical trials are ongoing for treatment of COVID-19 with the nucleotide analog RNA-dependent RNA Polymerase (RdRP) inhibitor remdesivir<sup><a id="xref-ref-9-1" class="xref-bibr" href="#ref-9">9</a>–<a id="xref-ref-11-1" class="xref-bibr" href="#ref-11">11</a></sup>, and recent data suggests a new nucleotide analog may be effective against SARS-CoV-2 infection in laboratory animals<sup><a id="xref-ref-12-1" class="xref-bibr" href="#ref-12">12</a></sup>. Clinical trials on several vaccine candidates are also underway<sup><a id="xref-ref-13-1" class="xref-bibr" href="#ref-13">13</a></sup>, as well as trials of repurposed host-directed compounds inhibiting the human protease TMPRSS2<sup><a id="xref-ref-14-1" class="xref-bibr" href="#ref-14">14</a></sup>. We believe there is great potential in systematically exploring the host dependencies of the SARS-CoV-2 virus to identify other host proteins already targeted with existing drugs. Therapies targeting the host-virus interface, where mutational resistance is arguably less likely, could potentially present durable, broad-spectrum treatment modalities<sup><a id="xref-ref-15-1" class="xref-bibr" href="#ref-15">15</a></sup>. Unfortunately, our minimal knowledge of the molecular details of SARS-CoV-2 infection precludes a comprehensive evaluation of small molecule candidates for host-directed therapies. We sought to address this knowledge gap by systematically mapping the interaction landscape between SARS-CoV-2 proteins and human proteins.</p><div id="sec-2" class="subsection"><h3>Cloning and expression of predicted SARS-CoV-2 proteins</h3><p id="p-6">Sequence analysis of SARS-CoV-2 isolates suggests that the 30kb genome encodes as many as 14 open reading frames (Orfs). The 5’ Orf1a / Orf1ab encodes polyproteins, which are auto-proteolytically processed into 16 non-structural proteins (Nsp1-16) which form the replicase / transcriptase complex (RTC). The RTC consists of multiple enzymes, including the papain-like protease (Nsp3), the main protease (Nsp5), the Nsp7-Nsp8 primase complex, the primary RNA-dependent RNA polymerase (Nsp12), a helicase/triphosphatase (Nsp13), an exoribonuclease (Nsp14), an endonuclease (Nsp15), and N7- and 2’O-methyltransferases (Nsp10/Nsp16)<sup><a id="xref-ref-1-2" class="xref-bibr" href="#ref-1">1</a>,<a id="xref-ref-16-1" class="xref-bibr" href="#ref-16">16</a>,<a id="xref-ref-17-1" class="xref-bibr" href="#ref-17">17</a></sup>. At the 3’ end of the viral genome, as many as 13 Orfs are expressed from nine predicted sub-genomic RNAs. These include four structural proteins: Spike (S), Envelope (E), Membrane (M) and Nucleocapsid (N)<sup><a id="xref-ref-17-2" class="xref-bibr" href="#ref-17">17</a></sup>, and nine putative accessory factors (<a id="xref-fig-1-1" class="xref-fig" href="#F1">Fig. 1a</a>)<sup><a id="xref-ref-1-3" class="xref-bibr" href="#ref-1">1</a>,<a id="xref-ref-16-2" class="xref-bibr" href="#ref-16">16</a></sup>. In genetic composition, the SARS-CoV-2 genome is very similar to SARS-CoV: each has an Orf1ab encoding 16 predicted Nsps and each has the four typical coronavirus structural proteins. However, they differ in their complement of 3’ open reading frames: SARS-CoV-2 possesses an Orf3b and Orf10 with limited detectable protein homology to SARS-CoV<sup><a id="xref-ref-16-3" class="xref-bibr" href="#ref-16">16</a></sup>, and its Orf8 is intact while SARS-CoV encodes Orf8a and Orf8b (<a id="xref-fig-1-2" class="xref-fig" href="#F1">Fig. 1b</a>)<sup><a id="xref-ref-1-4" class="xref-bibr" href="#ref-1">1</a>,<a id="xref-ref-16-4" class="xref-bibr" href="#ref-16">16</a>,<a id="xref-ref-18-1" class="xref-bibr" href="#ref-18">18</a></sup>.</p><div id="F1" class="fig pos-float type-figure  odd"><div class="highwire-figure"><div class="fig-inline-img-wrapper"><div class="fig-inline-img"><a href="https://www.biorxiv.org/content/biorxiv/early/2020/03/22/2020.03.22.002386/F1.large.jpg?width=800&amp;height=600&amp;carousel=1" title="AP-MS Workflow for Identification of SARS-CoV-2 Host Protein-Protein Interactions. (a) SARS-CoV-2 genome annotation. (b) Table of the SARS-CoV-2 proteins, including molecular weight, sequence similarity with the SARS-CoV homolog, and inferred function based on the SARS-CoV homolog. (c) Immunoblot detection of 2xStrep tag demonstrates expression of each bait in input samples, as indicated by red arrowhead. (d) Experimental workflow for expressing each 2xStrep tagged SARS-CoV-2 fusion protein in biological triplicate in HEK293T cells, followed by affinity purification-mass spectrometry, and PPI scoring to identify 332 high confidence protein-protein interactions." class="highwire-fragment fragment-images colorbox-load" rel="gallery-fragment-images-815890480" data-figure-caption="&lt;div class=&quot;highwire-markup&quot;&gt;&lt;div xmlns=&quot;http://www.w3.org/1999/xhtml&quot;&gt;&lt;span class=&quot;caption-title&quot;&gt;AP-MS Workflow for Identification of SARS-CoV-2 Host Protein-Protein Interactions.&lt;/span&gt; (&lt;strong&gt;a&lt;/strong&gt;) SARS-CoV-2 genome annotation. (&lt;strong&gt;b&lt;/strong&gt;) Table of the SARS-CoV-2 proteins, including molecular weight, sequence similarity with the SARS-CoV homolog, and inferred function based on the SARS-CoV homolog. (&lt;strong&gt;c&lt;/strong&gt;) Immunoblot detection of 2xStrep tag demonstrates expression of each bait in input samples, as indicated by red arrowhead. (&lt;strong&gt;d&lt;/strong&gt;) Experimental workflow for expressing each 2xStrep tagged SARS-CoV-2 fusion protein in biological triplicate in HEK293T cells, followed by affinity purification-mass spectrometry, and PPI scoring to identify 332 high confidence protein-protein interactions.&lt;/div&gt;&lt;/div&gt;" data-icon-position="" data-hide-link-title="0"><span class="hw-responsive-img"><img class="highwire-fragment fragment-image lazyload" alt="AP-MS Workflow for Identification of SARS-CoV-2 Host Protein-Protein Interactions. (a) SARS-CoV-2 genome annotation. (b) Table of the SARS-CoV-2 proteins, including molecular weight, sequence similarity with the SARS-CoV homolog, and inferred function based on the SARS-CoV homolog. (c) Immunoblot detection of 2xStrep tag demonstrates expression of each bait in input samples, as indicated by red arrowhead. (d) Experimental workflow for expressing each 2xStrep tagged SARS-CoV-2 fusion protein in biological triplicate in HEK293T cells, followed by affinity purification-mass spectrometry, and PPI scoring to identify 332 high confidence protein-protein interactions." src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="https://www.biorxiv.org/content/biorxiv/early/2020/03/22/2020.03.22.002386/F1.medium.gif" width="440" height="366"></span></a></div></div><ul class="highwire-figure-links inline"><li class="download-fig first"><a href="https://www.biorxiv.org/content/biorxiv/early/2020/03/22/2020.03.22.002386/F1.large.jpg?download=true" class="highwire-figure-link highwire-figure-link-download" title="Download Figure 1:" data-icon-position="" data-hide-link-title="0">Download figure</a></li><li class="new-tab last"><a href="https://www.biorxiv.org/content/biorxiv/early/2020/03/22/2020.03.22.002386/F1.large.jpg" class="highwire-figure-link highwire-figure-link-newtab" target="_blank" data-icon-position="" data-hide-link-title="0">Open in new tab</a></li></ul></div><div class="fig-caption" xmlns:xhtml="http://www.w3.org/1999/xhtml"><span class="fig-label">Figure 1:</span> <span class="caption-title">AP-MS Workflow for Identification of SARS-CoV-2 Host Protein-Protein Interactions.</span><p id="p-7" class="first-child">(<strong>a</strong>) SARS-CoV-2 genome annotation. (<strong>b</strong>) Table of the SARS-CoV-2 proteins, including molecular weight, sequence similarity with the SARS-CoV homolog, and inferred function based on the SARS-CoV homolog. (<strong>c</strong>) Immunoblot detection of 2xStrep tag demonstrates expression of each bait in input samples, as indicated by red arrowhead. (<strong>d</strong>) Experimental workflow for expressing each 2xStrep tagged SARS-CoV-2 fusion protein in biological triplicate in HEK293T cells, followed by affinity purification-mass spectrometry, and PPI scoring to identify 332 high confidence protein-protein interactions.</p><div class="sb-div caption-clear"></div></div></div><p id="p-8">Mature Nsps and all predicted proteins expressed from other SARS-CoV-2 Orfs (27 proteins plus one mutant) were codon optimized and cloned into a mammalian expression vector with a 2xStrep tag fused to either the N- or C-terminus<sup><a id="xref-ref-19-1" class="xref-bibr" href="#ref-19">19</a></sup>. Protein expression plasmids were transfected into human HEK293T cells, which were incubated for 40 hours before lysis in a mild detergent buffer. Viral proteins were affinity purified using MagStrep beads. Beads were washed, on-bead digestion was performed overnight, and peptides were desalted and analyzed by protein mass spectrometry. High confidence interactors were identified using SAINTexpress and the MiST algorithm<sup><a id="xref-ref-19-2" class="xref-bibr" href="#ref-19">19</a>,<a id="xref-ref-20-1" class="xref-bibr" href="#ref-20">20</a></sup>.</p><p id="p-9">To verify viral protein expression, we performed an anti-Strep western blot on input cell lysate, and with the exception of Nsp4, Nsp6, Nsp11, and Orf3b, we observed bands consistent with predicted protein sizes (24 of 28 constructs). Despite the lack of detection via western blot we were able to detect expression of viral peptides Nsp4, Nsp6, and Orf3b in the proteomic analysis. The fourth construct not confirmed by western blot, the small peptide Nsp11, had a predicted molecular mass of 4.8 kDa (including tag) but an apparent mass of approximately 30 kDa (<a id="xref-fig-1-3" class="xref-fig" href="#F1">Fig. 1c</a>). SARS-CoV-2 Orf3b has limited homology to SARS-CoV Orf3b<sup><a id="xref-ref-16-5" class="xref-bibr" href="#ref-16">16</a></sup>, and its restricted expression as measured by both western blot and AP-MS may indicate that it is either not a bonafide protein coding gene or that it requires co-expression of other SARS-CoV-2 proteins for robust expression. Ultimately we proceeded with analysis of protein interaction data from 27 baits, and excluded Orf7b, which had high prey detection background (<a id="xref-fig-1-4" class="xref-fig" href="#F1">Fig. 1d</a>).</p></div><div id="sec-3" class="subsection"><h3>Global analysis of SARS-CoV-2 host interacting proteins</h3><p id="p-10">Our affinity purification-mass spectrometry analysis identified 332 protein interactions between SARS-CoV-2 proteins and human proteins (Extended Data Fig. 1, Supplementary Tables 1, 2; also see <a id="xref-fig-3-1" class="xref-fig" href="#F3">Fig. 3</a>). We studied the interacting human proteins in regards to their cell biology, anatomical expression patterns, expression changes during SARS-CoV-2 infection<sup><a id="xref-ref-21-1" class="xref-bibr" href="#ref-21">21</a></sup> and in relation to other maps of pathogen interacting proteins<sup><a id="xref-ref-19-3" class="xref-bibr" href="#ref-19">19</a>,<a id="xref-ref-22-1" class="xref-bibr" href="#ref-22">22</a>–<a id="xref-ref-30-1" class="xref-bibr" href="#ref-30">30</a></sup>(<a id="xref-fig-2-1" class="xref-fig" href="#F2">Fig. 2a</a>). For each of the viral proteins, we performed Gene Ontology enrichment analysis (<a id="xref-fig-2-2" class="xref-fig" href="#F2">Fig. 2b</a>, Extended Data Fig. 2), identifying the major cell biological processes of the interacting proteins, including lipoprotein metabolism (S), nuclear transport (Nsp7), and biogenesis of ribonucleoprotein (Nsp8). To discover potential binding interfaces, we performed an enrichment for domain families within the interacting proteins of each viral bait (Extended Data Fig. 3). As examples, we note the enrichment of DNA polymerase domains in the interactors of Nsp1 and the enrichment of bromodomains and extra-terminal domain (BET) family for interactors of E (see also <a id="xref-fig-3-2" class="xref-fig" href="#F3">Figs. 3</a>, <a id="xref-fig-4-1" class="xref-fig" href="#F4">4</a>). In line with the latter, the interactors of E are also enriched in genes annotated for binding to acetylated histones (<a id="xref-fig-2-3" class="xref-fig" href="#F2">Fig. 2b</a>).</p><div id="F2" class="fig pos-float type-figure  odd"><div class="highwire-figure"><div class="fig-inline-img-wrapper"><div class="fig-inline-img"><a href="https://www.biorxiv.org/content/biorxiv/early/2020/03/22/2020.03.22.002386/F2.large.jpg?width=800&amp;height=600&amp;carousel=1" title="Global Analysis of SARS-CoV-2 Protein Interactions. (a) Overview of global analyses performed. (b) Gene Ontology (GO) enrichment analysis performed on the human interacting proteins of each viral protein. (Methods) The top GO term of each viral protein was selected for visualization (c) Degree of differential protein expression for the human interacting proteins across human tissues. We obtained protein abundance values for the proteome in 29 human tissues and calculated the median level of abundance for the set of human interacting proteins. This median value was then compared with the distribution of abundance values for the full proteome in each tissue and summarized as a Z-score from which a p-value was calculated and adjusted for multiple tests. (d) Distribution of correlation of protein level changes during SARS-CoV-2 infection for pairs of viral-human proteins. (e) Significance of the overlap of human interacting proteins between SARS-CoV-2 and other pathogens." class="highwire-fragment fragment-images colorbox-load" rel="gallery-fragment-images-815890480" data-figure-caption="&lt;div class=&quot;highwire-markup&quot;&gt;&lt;div xmlns=&quot;http://www.w3.org/1999/xhtml&quot;&gt;&lt;span class=&quot;caption-title&quot;&gt;Global Analysis of SARS-CoV-2 Protein Interactions.&lt;/span&gt; (&lt;strong&gt;a&lt;/strong&gt;) Overview of global analyses performed. (&lt;strong&gt;b&lt;/strong&gt;) Gene Ontology (GO) enrichment analysis performed on the human interacting proteins of each viral protein. (Methods) The top GO term of each viral protein was selected for visualization (&lt;strong&gt;c&lt;/strong&gt;) Degree of differential protein expression for the human interacting proteins across human tissues. We obtained protein abundance values for the proteome in 29 human tissues and calculated the median level of abundance for the set of human interacting proteins. This median value was then compared with the distribution of abundance values for the full proteome in each tissue and summarized as a Z-score from which a p-value was calculated and adjusted for multiple tests. (&lt;strong&gt;d&lt;/strong&gt;) Distribution of correlation of protein level changes during SARS-CoV-2 infection for pairs of viral-human proteins. &lt;strong&gt;(e)&lt;/strong&gt; Significance of the overlap of human interacting proteins between SARS-CoV-2 and other pathogens.&lt;/div&gt;&lt;/div&gt;" data-icon-position="" data-hide-link-title="0"><span class="hw-responsive-img"><img class="highwire-fragment fragment-image lazyload" alt="Global Analysis of SARS-CoV-2 Protein Interactions. (a) Overview of global analyses performed. (b) Gene Ontology (GO) enrichment analysis performed on the human interacting proteins of each viral protein. (Methods) The top GO term of each viral protein was selected for visualization (c) Degree of differential protein expression for the human interacting proteins across human tissues. We obtained protein abundance values for the proteome in 29 human tissues and calculated the median level of abundance for the set of human interacting proteins. This median value was then compared with the distribution of abundance values for the full proteome in each tissue and summarized as a Z-score from which a p-value was calculated and adjusted for multiple tests. (d) Distribution of correlation of protein level changes during SARS-CoV-2 infection for pairs of viral-human proteins. (e) Significance of the overlap of human interacting proteins between SARS-CoV-2 and other pathogens." src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="https://www.biorxiv.org/content/biorxiv/early/2020/03/22/2020.03.22.002386/F2.medium.gif" width="440" height="386"></span></a></div></div><ul class="highwire-figure-links inline"><li class="download-fig first"><a href="https://www.biorxiv.org/content/biorxiv/early/2020/03/22/2020.03.22.002386/F2.large.jpg?download=true" class="highwire-figure-link highwire-figure-link-download" title="Download Figure 2:" data-icon-position="" data-hide-link-title="0">Download figure</a></li><li class="new-tab last"><a href="https://www.biorxiv.org/content/biorxiv/early/2020/03/22/2020.03.22.002386/F2.large.jpg" class="highwire-figure-link highwire-figure-link-newtab" target="_blank" data-icon-position="" data-hide-link-title="0">Open in new tab</a></li></ul></div><div class="fig-caption"><span class="fig-label">Figure 2:</span> <span class="caption-title">Global Analysis of SARS-CoV-2 Protein Interactions.</span><p id="p-11" class="first-child">(<strong>a</strong>) Overview of global analyses performed. (<strong>b</strong>) Gene Ontology (GO) enrichment analysis performed on the human interacting proteins of each viral protein. (Methods) The top GO term of each viral protein was selected for visualization (<strong>c</strong>) Degree of differential protein expression for the human interacting proteins across human tissues. We obtained protein abundance values for the proteome in 29 human tissues and calculated the median level of abundance for the set of human interacting proteins. This median value was then compared with the distribution of abundance values for the full proteome in each tissue and summarized as a Z-score from which a p-value was calculated and adjusted for multiple tests. (<strong>d</strong>) Distribution of correlation of protein level changes during SARS-CoV-2 infection for pairs of viral-human proteins. <strong>(e)</strong> Significance of the overlap of human interacting proteins between SARS-CoV-2 and other pathogens.</p><div class="sb-div caption-clear"></div></div></div><div id="F3" class="fig pos-float type-figure  odd"><div class="highwire-figure"><div class="fig-inline-img-wrapper"><div class="fig-inline-img"><a href="https://www.biorxiv.org/content/biorxiv/early/2020/03/22/2020.03.22.002386/F3.large.jpg?width=800&amp;height=600&amp;carousel=1" title="SARS-CoV-2 Protein-Protein Interaction Network. In total, 332 high confidence interactions are represented between 26 SARS-CoV-2 proteins and their human interactors. Red diamonds represent a SARS-CoV-2 viral protein, interacting human host proteins are represented with circles, with drug targets in orange. Edge color is proportional to MiST score and edge thickness proportional to spectral counts. Interactions among host proteins are noted as thin black lines, complexes are highlighted in yellow, and proteins sharing the same biological process are demarked in blue." class="highwire-fragment fragment-images colorbox-load" rel="gallery-fragment-images-815890480" data-figure-caption="&lt;div class=&quot;highwire-markup&quot;&gt;&lt;span xmlns=&quot;http://www.w3.org/1999/xhtml&quot; class=&quot;caption-title&quot;&gt;SARS-CoV-2 Protein-Protein Interaction Network.&lt;/span&gt; In total, 332 high confidence interactions are represented between 26 SARS-CoV-2 proteins and their human interactors. Red diamonds represent a SARS-CoV-2 viral protein, interacting human host proteins are represented with circles, with drug targets in orange. Edge color is proportional to MiST score and edge thickness proportional to spectral counts. Interactions among host proteins are noted as thin black lines, complexes are highlighted in yellow, and proteins sharing the same biological process are demarked in blue.&lt;/div&gt;" data-icon-position="" data-hide-link-title="0"><span class="hw-responsive-img"><img class="highwire-fragment fragment-image lazyload" alt="SARS-CoV-2 Protein-Protein Interaction Network. In total, 332 high confidence interactions are represented between 26 SARS-CoV-2 proteins and their human interactors. Red diamonds represent a SARS-CoV-2 viral protein, interacting human host proteins are represented with circles, with drug targets in orange. Edge color is proportional to MiST score and edge thickness proportional to spectral counts. Interactions among host proteins are noted as thin black lines, complexes are highlighted in yellow, and proteins sharing the same biological process are demarked in blue." src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="https://www.biorxiv.org/content/biorxiv/early/2020/03/22/2020.03.22.002386/F3.medium.gif" width="343" height="440"></span></a></div></div><ul class="highwire-figure-links inline"><li class="download-fig first"><a href="https://www.biorxiv.org/content/biorxiv/early/2020/03/22/2020.03.22.002386/F3.large.jpg?download=true" class="highwire-figure-link highwire-figure-link-download" title="Download Figure 3:" data-icon-position="" data-hide-link-title="0">Download figure</a></li><li class="new-tab last"><a href="https://www.biorxiv.org/content/biorxiv/early/2020/03/22/2020.03.22.002386/F3.large.jpg" class="highwire-figure-link highwire-figure-link-newtab" target="_blank" data-icon-position="" data-hide-link-title="0">Open in new tab</a></li></ul></div><div class="fig-caption"><span class="fig-label">Figure 3:</span> <span class="caption-title">SARS-CoV-2 Protein-Protein Interaction Network.</span><p id="p-12" class="first-child">In total, 332 high confidence interactions are represented between 26 SARS-CoV-2 proteins and their human interactors. Red diamonds represent a SARS-CoV-2 viral protein, interacting human host proteins are represented with circles, with drug targets in orange. Edge color is proportional to MiST score and edge thickness proportional to spectral counts. Interactions among host proteins are noted as thin black lines, complexes are highlighted in yellow, and proteins sharing the same biological process are demarked in blue.</p><div class="sb-div caption-clear"></div></div></div><div id="F4" class="fig pos-float type-figure  odd"><div class="highwire-figure"><div class="fig-inline-img-wrapper"><div class="fig-inline-img"><a href="https://www.biorxiv.org/content/biorxiv/early/2020/03/22/2020.03.22.002386/F4.large.jpg?width=800&amp;height=600&amp;carousel=1" title="The SARS-CoV-2 interactome reveals novel aspects of SARS-CoV-2 biology that can be targeted pharmacologically. (a) Protein N targets stress granule proteins. (i) Protein N interactome. (ii) Model for therapeutic targeting of N interactions in the formation of stress granules (SGs). SGs are known to exhibit antiviral activity, with the integrative stress response (ISR) inducing eIF2α phosphorylation and SG formation, and Casein kinase II (CK2) disrupting and preventing the formation of SGs. By activating SG formation, or inhibiting CK2, the cellular environment could potentially shift to a more antiviral state. (b) Orf6 interacts with an interferon-inducible mRNA nuclear export complex. (i) Orf6 interactome including small molecule inhibitors for RAE. (ii) Annotated C-terminal sequence of SARS-CoV-2 Orf6, highlighting previously described trafficking motifs and the putative NUP98-RAE1 binding sequence. Colors indicate chemical properties of amino acids: polar (G,S,T,Y,C, green), neutral (Q,N, purple), basic (K, R, H, blue), acidic (D, E, red), and hydrophobic (A, V, L, I, P, W, F, M, black). (iii) SARS-CoV-2 Orf6 carboxy-terminal peptide modeled into the binding site of the VSV M protein-NUP98-RAE1 complex (PDB ID: 4OWR). Orf6 shown in dark purple, M protein in yellow, NUP98 in green, and RAE1 in light purple. Orf6 and M protein residues labeled. RAE1 hydrophobic residues contacting the key methionine and basic patch residues of RAE1 and NUP98 are shown. (iv) Putative NUP98-RAE1 interaction motifs present in proteins from several viral species. The consensus motif consists of negatively charged residues (red) surrounding a conserved methionine (yellow). (c) Orf10 interacts with the CUL2ZYG11B complex. (i) Orf10 interactome. (ii) The secondary structure of Orf10 contains an alpha helix motif. (iii) Surface representation of the homology model for CUL2ZYG11B complex, residues that are conserved amongst ZYG11B orthologues from various species are indicated in red are likely protein interaction surfaces for binding substrates and other proteins. (iv) A possible model of how Orf10 binds to the CUL2ZYG11B complex to hijack the complex for ubiquitination or viral restriction factors and how it can be targeted pharmacologically. (d) Envelope (E) interacts with bromodomain proteins. (i) E interactome. (ii) Sequence alignment of highlighted regions of E and Histone 2A (H2A). The positions with identical and similar amino acid residues are highlighted in red and yellow, respectively. Note the greater hydrophobicity of E may indicate a part of the alignment represents a transmembrane segment. (iii) Model of how E might mimic the BRD2 native interaction partner Histone 2A and how BRD2 can be targeted pharmacologically." class="highwire-fragment fragment-images colorbox-load" rel="gallery-fragment-images-815890480" data-figure-caption="&lt;div class=&quot;highwire-markup&quot;&gt;&lt;div xmlns=&quot;http://www.w3.org/1999/xhtml&quot;&gt;&lt;span class=&quot;caption-title&quot;&gt;The SARS-CoV-2 interactome reveals novel aspects of SARS-CoV-2 biology that can be targeted pharmacologically.&lt;/span&gt; (&lt;strong&gt;a&lt;/strong&gt;) Protein N targets stress granule proteins. (i) Protein N interactome. (ii) Model for therapeutic targeting of N interactions in the formation of stress granules (SGs). SGs are known to exhibit antiviral activity, with the integrative stress response (ISR) inducing eIF2α phosphorylation and SG formation, and Casein kinase II (CK2) disrupting and preventing the formation of SGs. By activating SG formation, or inhibiting CK2, the cellular environment could potentially shift to a more antiviral state. (&lt;strong&gt;b&lt;/strong&gt;) Orf6 interacts with an interferon-inducible mRNA nuclear export complex. (i) Orf6 interactome including small molecule inhibitors for RAE. (ii) Annotated C-terminal sequence of SARS-CoV-2 Orf6, highlighting previously described trafficking motifs and the putative NUP98-RAE1 binding sequence. Colors indicate chemical properties of amino acids: polar (G,S,T,Y,C, green), neutral (Q,N, purple), basic (K, R, H, blue), acidic (D, E, red), and hydrophobic (A, V, L, I, P, W, F, M, black). (iii) SARS-CoV-2 Orf6 carboxy-terminal peptide modeled into the binding site of the VSV M protein-NUP98-RAE1 complex (PDB ID: 4OWR). Orf6 shown in dark purple, M protein in yellow, NUP98 in green, and RAE1 in light purple. Orf6 and M protein residues labeled. RAE1 hydrophobic residues contacting the key methionine and basic patch residues of RAE1 and NUP98 are shown. (iv) Putative NUP98-RAE1 interaction motifs present in proteins from several viral species. The consensus motif consists of negatively charged residues (red) surrounding a conserved methionine (yellow). (&lt;strong&gt;c&lt;/strong&gt;) Orf10 interacts with the CUL2&lt;sup&gt;ZYG11B&lt;/sup&gt; complex. (i) Orf10 interactome. (ii) The secondary structure of Orf10 contains an alpha helix motif. (iii) Surface representation of the homology model for CUL2&lt;sup&gt;ZYG11B&lt;/sup&gt; complex, residues that are conserved amongst ZYG11B orthologues from various species are indicated in red are likely protein interaction surfaces for binding substrates and other proteins. (iv) A possible model of how Orf10 binds to the CUL2&lt;sup&gt;ZYG11B&lt;/sup&gt; complex to hijack the complex for ubiquitination or viral restriction factors and how it can be targeted pharmacologically. (&lt;strong&gt;d&lt;/strong&gt;) Envelope (E) interacts with bromodomain proteins. (i) E interactome. (ii) Sequence alignment of highlighted regions of E and Histone 2A (H2A). The positions with identical and similar amino acid residues are highlighted in red and yellow, respectively. Note the greater hydrophobicity of E may indicate a part of the alignment represents a transmembrane segment. (iii) Model of how E might mimic the BRD2 native interaction partner Histone 2A and how BRD2 can be targeted pharmacologically.&lt;/div&gt;&lt;/div&gt;" data-icon-position="" data-hide-link-title="0"><span class="hw-responsive-img"><img class="highwire-fragment fragment-image lazyload" alt="The SARS-CoV-2 interactome reveals novel aspects of SARS-CoV-2 biology that can be targeted pharmacologically. (a) Protein N targets stress granule proteins. (i) Protein N interactome. (ii) Model for therapeutic targeting of N interactions in the formation of stress granules (SGs). SGs are known to exhibit antiviral activity, with the integrative stress response (ISR) inducing eIF2α phosphorylation and SG formation, and Casein kinase II (CK2) disrupting and preventing the formation of SGs. By activating SG formation, or inhibiting CK2, the cellular environment could potentially shift to a more antiviral state. (b) Orf6 interacts with an interferon-inducible mRNA nuclear export complex. (i) Orf6 interactome including small molecule inhibitors for RAE. (ii) Annotated C-terminal sequence of SARS-CoV-2 Orf6, highlighting previously described trafficking motifs and the putative NUP98-RAE1 binding sequence. Colors indicate chemical properties of amino acids: polar (G,S,T,Y,C, green), neutral (Q,N, purple), basic (K, R, H, blue), acidic (D, E, red), and hydrophobic (A, V, L, I, P, W, F, M, black). (iii) SARS-CoV-2 Orf6 carboxy-terminal peptide modeled into the binding site of the VSV M protein-NUP98-RAE1 complex (PDB ID: 4OWR). Orf6 shown in dark purple, M protein in yellow, NUP98 in green, and RAE1 in light purple. Orf6 and M protein residues labeled. RAE1 hydrophobic residues contacting the key methionine and basic patch residues of RAE1 and NUP98 are shown. (iv) Putative NUP98-RAE1 interaction motifs present in proteins from several viral species. The consensus motif consists of negatively charged residues (red) surrounding a conserved methionine (yellow). (c) Orf10 interacts with the CUL2ZYG11B complex. (i) Orf10 interactome. (ii) The secondary structure of Orf10 contains an alpha helix motif. (iii) Surface representation of the homology model for CUL2ZYG11B complex, residues that are conserved amongst ZYG11B orthologues from various species are indicated in red are likely protein interaction surfaces for binding substrates and other proteins. (iv) A possible model of how Orf10 binds to the CUL2ZYG11B complex to hijack the complex for ubiquitination or viral restriction factors and how it can be targeted pharmacologically. (d) Envelope (E) interacts with bromodomain proteins. (i) E interactome. (ii) Sequence alignment of highlighted regions of E and Histone 2A (H2A). The positions with identical and similar amino acid residues are highlighted in red and yellow, respectively. Note the greater hydrophobicity of E may indicate a part of the alignment represents a transmembrane segment. (iii) Model of how E might mimic the BRD2 native interaction partner Histone 2A and how BRD2 can be targeted pharmacologically." src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="https://www.biorxiv.org/content/biorxiv/early/2020/03/22/2020.03.22.002386/F4.medium.gif" width="245" height="440"></span></a></div></div><ul class="highwire-figure-links inline"><li class="download-fig first"><a href="https://www.biorxiv.org/content/biorxiv/early/2020/03/22/2020.03.22.002386/F4.large.jpg?download=true" class="highwire-figure-link highwire-figure-link-download" title="Download Figure 4:" data-icon-position="" data-hide-link-title="0">Download figure</a></li><li class="new-tab last"><a href="https://www.biorxiv.org/content/biorxiv/early/2020/03/22/2020.03.22.002386/F4.large.jpg" class="highwire-figure-link highwire-figure-link-newtab" target="_blank" data-icon-position="" data-hide-link-title="0">Open in new tab</a></li></ul></div><div class="fig-caption"><span class="fig-label">Figure 4:</span> <span class="caption-title">The SARS-CoV-2 interactome reveals novel aspects of SARS-CoV-2 biology that can be targeted pharmacologically.</span><p id="p-13" class="first-child">(<strong>a</strong>) Protein N targets stress granule proteins. (i) Protein N interactome. (ii) Model for therapeutic targeting of N interactions in the formation of stress granules (SGs). SGs are known to exhibit antiviral activity, with the integrative stress response (ISR) inducing eIF2α phosphorylation and SG formation, and Casein kinase II (CK2) disrupting and preventing the formation of SGs. By activating SG formation, or inhibiting CK2, the cellular environment could potentially shift to a more antiviral state. (<strong>b</strong>) Orf6 interacts with an interferon-inducible mRNA nuclear export complex. (i) Orf6 interactome including small molecule inhibitors for RAE. (ii) Annotated C-terminal sequence of SARS-CoV-2 Orf6, highlighting previously described trafficking motifs and the putative NUP98-RAE1 binding sequence. Colors indicate chemical properties of amino acids: polar (G,S,T,Y,C, green), neutral (Q,N, purple), basic (K, R, H, blue), acidic (D, E, red), and hydrophobic (A, V, L, I, P, W, F, M, black). (iii) SARS-CoV-2 Orf6 carboxy-terminal peptide modeled into the binding site of the VSV M protein-NUP98-RAE1 complex (PDB ID: 4OWR). Orf6 shown in dark purple, M protein in yellow, NUP98 in green, and RAE1 in light purple. Orf6 and M protein residues labeled. RAE1 hydrophobic residues contacting the key methionine and basic patch residues of RAE1 and NUP98 are shown. (iv) Putative NUP98-RAE1 interaction motifs present in proteins from several viral species. The consensus motif consists of negatively charged residues (red) surrounding a conserved methionine (yellow). (<strong>c</strong>) Orf10 interacts with the CUL2<sup>ZYG11B</sup> complex. (i) Orf10 interactome. (ii) The secondary structure of Orf10 contains an alpha helix motif. (iii) Surface representation of the homology model for CUL2<sup>ZYG11B</sup> complex, residues that are conserved amongst ZYG11B orthologues from various species are indicated in red are likely protein interaction surfaces for binding substrates and other proteins. (iv) A possible model of how Orf10 binds to the CUL2<sup>ZYG11B</sup> complex to hijack the complex for ubiquitination or viral restriction factors and how it can be targeted pharmacologically. (<strong>d</strong>) Envelope (E) interacts with bromodomain proteins. (i) E interactome. (ii) Sequence alignment of highlighted regions of E and Histone 2A (H2A). The positions with identical and similar amino acid residues are highlighted in red and yellow, respectively. Note the greater hydrophobicity of E may indicate a part of the alignment represents a transmembrane segment. (iii) Model of how E might mimic the BRD2 native interaction partner Histone 2A and how BRD2 can be targeted pharmacologically.</p><div class="sb-div caption-clear"></div></div></div><p id="p-14">While the cells used for these AP-MS experiments, HEK-293T kidney cells, are permissive to SARS-CoV-2 infection<sup><a id="xref-ref-31-1" class="xref-bibr" href="#ref-31">31</a></sup>, they do not represent the primary physiological site of infection. Therefore, we asked whether the host proteins bound by SARS-CoV-2 might be specifically relevant to the virus’s typical environment, lung tissue. We tested if the interacting human proteins were preferentially highly expressed, at the protein level, in any of 29 human tissues<sup><a id="xref-ref-32-1" class="xref-bibr" href="#ref-32">32</a></sup>, which identified the lung as the tissue with the highest expression of the prey proteins relative to the average proteome (<a id="xref-fig-2-4" class="xref-fig" href="#F2">Fig. 2c</a>). In accordance to this, when compared to overall RefSeq gene expression in the lung (median=3.198 TPM), the interacting proteins were more highly expressed (median=25.52 TPM, p=0.0007; t-test, Extended Data Fig. 4) and were also specifically enriched in lung expression relative to other tissues (Extended Data Fig. 5). These data support the hypothesis that SARS-CoV-2 preferentially hijacks proteins available in lung tissue and the degree of tissue specific expression may facilitate the drug targeting of host factors with fewer systemic side-effects; this observation is particularly compelling given its derivation from HEK293 cells, which are themselves not lung derived. To further study the relevance of our map, we analyzed the recently reported protein abundance changes during SARS-CoV-2 infection<sup><a id="xref-ref-33-1" class="xref-bibr" href="#ref-33">33</a></sup>. We calculated, when possible, the correlation between changes in abundance of viral proteins and their human interaction partners across the 4 timepoints reported. Interacting pairs tended to have stronger correlated changes than other pairs of viral-human proteins (<a id="xref-fig-2-5" class="xref-fig" href="#F2">Fig. 2d</a>, KS test p-value=4.8e-05), arguing that the AP-MS derived interactions are of high relevance for the target tissue and the infection context. We compared our SARS-CoV-2 interaction map with those derived for 10 other pathogens (<a id="xref-fig-2-6" class="xref-fig" href="#F2">Fig. 2e</a>), identifying West Nile Virus (WNV)<sup><a id="xref-ref-23-1" class="xref-bibr" href="#ref-23">23</a></sup> and Mycobacterium tuberculosis (Mtb)<sup><a id="xref-ref-27-1" class="xref-bibr" href="#ref-27">27</a></sup> as having the most similar host protein interaction partners. Like SARS, these distinct pathogens are known to be associated with pulmonary conditions, indicating that they may have converged on similar mechanisms of hijacking of the cell.</p><p id="p-15">Finally, we studied the evolutionary properties of the host proteins. Successful virus spread in a diverse population in theory could be facilitated by a reliance on conserved host molecular components, therefore we analyzed the conservation of the human proteins identified in the SARS-CoV-2 interactome. Relative to a control sample of genes, the 332 SARS-CoV-2 interacting human proteins had depleted missense and premature stop mutations in gnomAD<sup><a id="xref-ref-34-1" class="xref-bibr" href="#ref-34">34</a></sup>, indicating that they have reduced genetic variation in human populations (Extended Data Fig. 6).</p></div><div id="sec-4" class="subsection"><h3>The SARS-CoV-2 interactome reveals novel aspects of SARS-CoV-2 biology</h3><p id="p-16">Our study highlighted interactions between SARS-CoV-2 proteins and human proteins with a range of functions including DNA replication (Nsp1), epigenetic and gene expression regulators (Nsp5, Nsp8, Nsp13, E), vesicle trafficking (Nsp6, Nsp7, Nsp10, Nsp13, Nsp15, Orf3a, E, Orf8), lipid modification (Spike), RNA processing and regulation (Nsp8, N), ubiquitin ligases (Orf10), signaling (Nsp8, Nsp13, N, Orf9b), nuclear transport machinery (Nsp9, Nsp15, Orf6), cytoskeleton (Nsp1, Nsp13), mitochondria (Nsp4, Nsp8, Orf9c), and extracellular matrix (Nsp9) (<a id="xref-fig-3-3" class="xref-fig" href="#F3">Fig. 3</a>).</p><p id="p-17">A prominent number of interactions were related to lipid modifications and vesicle trafficking. Interestingly, the Spike protein (S) interacts with the GOLGA7-ZDHHC5 acyl-transferase complex, which likely mediates palmitoylation on its cytosolic tail (see also Appendix)<sup><a id="xref-ref-35-1" class="xref-bibr" href="#ref-35">35</a></sup>. Palmitoylation has been reported to facilitate membrane fusion by SARS-CoV Spike and suggests a potential target for therapeutic inhibition<sup><a id="xref-ref-36-1" class="xref-bibr" href="#ref-36">36</a></sup>. Interestingly, ZDHHC5 also has a published role in allowing anthrax toxin to enter cells, suggesting that inhibition of this enzyme could have broad utility<sup><a id="xref-ref-37-1" class="xref-bibr" href="#ref-37">37</a></sup>. Host interactions of Nsp8 (signal recognition particle), Orf8 (endoplasmic reticulum quality control), and Nsp13 (golgins) may facilitate the dramatic reconfiguration of ER/Golgi trafficking during coronavirus infection, and interactions in peripheral compartments by Nsp6 (vacuolar ATPase), Nsp7 (Rabs), Nsp10 (AP2), E (AP3), and Orf3a (HOPS) may also modify endomembrane compartments to favor coronavirus replication.</p><p id="p-18">We identified protein-protein interactions with the main protease Nsp5, using both wild-type and catalytic dead (C145A) constructs. For wild-type Nsp5, we identified one high-confidence interaction, the epigenetic regulator histone deacetylase 2 (HDAC2), and predicted a cleavage site between the HDAC domain and the nuclear localization sequence, suggesting that Nsp5 may inhibit HDAC2 transport into the nucleus (Extended Data Fig. 7), potentially impacting the published functions of HDAC2 in mediating inflammation and interferon response<sup><a id="xref-ref-38-1" class="xref-bibr" href="#ref-38">38</a>,<a id="xref-ref-39-1" class="xref-bibr" href="#ref-39">39</a></sup>. We also identified an interaction of Nsp5 (C145A) with tRNA methyltransferase 1 (TRMT1), which is responsible for synthesis of the dimethylguanosine (m2,2G) base modification on both nuclear and mitochondrial tRNAs<sup><a id="xref-ref-40-1" class="xref-bibr" href="#ref-40">40</a></sup>. We predict TRMT1 is also cleaved by Nsp5, removing its zinc finger and nuclear localization signal and likely resulting in an exclusively mitochondrial localization (Extended Data Fig. 7).</p></div><div id="sec-5" class="subsection"><h3>SARS-CoV-2 interacts with multiple innate immune pathways</h3><p id="p-19">We identified a number of cellular proteins implicated in innate immune signaling that are targeted by several SARS-CoV-2 viral proteins. Interestingly, we found that Nsp13 interacts with two key players of IFN signaling pathway including TANK-binding kinase 1 (TBK1) and TANK-binding kinase 1-binding protein 1 (TBKBP1/SINTBAD). SINTBAD acts as a critical adaptor protein between TBK1 and IKKi and therefore mediates induction of IRF-dependent transcription<sup><a id="xref-ref-41-1" class="xref-bibr" href="#ref-41">41</a></sup>. Further, Nsp13 interacts with multiple proteins of the TLE family, which are known to modulate NF-κB inflammatory response<sup><a id="xref-ref-42-1" class="xref-bibr" href="#ref-42">42</a>–<a id="xref-ref-44-1" class="xref-bibr" href="#ref-44">44</a></sup>. RNF41/Nrdp1, an E3 ubiquitin ligase is targeted by Nsp15 protein which promotes activation of TBK1 and IRF3 and therefore increases type I interferon production<sup><a id="xref-ref-45-1" class="xref-bibr" href="#ref-45">45</a></sup>. Two other E3 ubiquitin ligases, TRIM59 and MIB1 regulate antiviral innate immune signaling and are usurped by Orf3a and Nsp9, respectively<sup><a id="xref-ref-46-1" class="xref-bibr" href="#ref-46">46</a>,<a id="xref-ref-47-1" class="xref-bibr" href="#ref-47">47</a></sup>. Orf9c protein was found to interact with multiple proteins that modulate IkB kinase and NF-kB signaling pathway including NLRX1, F2RL1, NDFIP2<sup><a id="xref-ref-48-1" class="xref-bibr" href="#ref-48">48</a>–<a id="xref-ref-50-1" class="xref-bibr" href="#ref-50">50</a></sup>. We also found that Orf9b interacts with a mitochondrial import receptor, Tom70, which acts as an essential adaptor linking MAVS to TBK1/IRF3, resulting in the activation of IRF-3<sup><a id="xref-ref-51-1" class="xref-bibr" href="#ref-51">51</a></sup>.</p><p id="p-20">N targets stress granule protein G3BP1, an essential antiviral protein which is known to induce innate immune response through multiple mechanisms<sup><a id="xref-ref-52-1" class="xref-bibr" href="#ref-52">52</a>–<a id="xref-ref-54-1" class="xref-bibr" href="#ref-54">54</a></sup>. Common among <em>coronaviridae</em> is the manipulation of stress granules (SG) and related RNA biology, possibly leading to suppression of stress granules and host translation shutoff<sup><a id="xref-ref-55-1" class="xref-bibr" href="#ref-55">55</a></sup>. This functionality seems to benefit viral replication, as stress granules are inhibitory to replication of MERS-CoV<sup><a id="xref-ref-56-1" class="xref-bibr" href="#ref-56">56</a></sup> and other viruses<sup><a id="xref-ref-57-1" class="xref-bibr" href="#ref-57">57</a></sup>. The SARS-CoV-2 nucleocapsid (N) interactome includes many host mRNA binding proteins, including the SG related factors G3BP1/2, the mTOR translational repressors LARP1, and the protein kinases CK2 (<a id="xref-fig-4-2" class="xref-fig" href="#F4">Fig. 4a</a>). SGs are induced by protein kinase R (PKR)-mediated phosphorylation of eIF2α upon viral dsRNA recognition<sup><a id="xref-ref-57-2" class="xref-bibr" href="#ref-57">57</a></sup>. Promoting SG formation via the inhibitor 4E2RCat<sup><a id="xref-ref-58-1" class="xref-bibr" href="#ref-58">58</a></sup> or reducing SG disassembly by Silmitasertib inhibition of CK2<sup><a id="xref-ref-59-1" class="xref-bibr" href="#ref-59">59</a></sup> warrant investigation for treatment of SARS-CoV-2. The mTOR inhibitor rapamycin disrupts the binding of LARP1 to mTORC1 and has been shown to reduce MERS infection by ∼60% <em>in vitro</em> <sup><a id="xref-ref-60-1" class="xref-bibr" href="#ref-60">60</a></sup>, another drug that could be tested for repurposing.</p><p id="p-21">Orf6 of SARS-CoV has been shown to play a role in antagonizing host interferon signaling<sup><a id="xref-ref-61-1" class="xref-bibr" href="#ref-61">61</a></sup>; we identified a novel, high-confidence interaction between SARS-CoV-2 Orf6 and NUP98-RAE1, an interferon-inducible mRNA nuclear export complex<sup><a id="xref-ref-62-1" class="xref-bibr" href="#ref-62">62</a></sup> that is hijacked or degraded by multiple viruses, including VSV, Influenza-A, KSHV, and Polio, and is a restriction factor for Influenza-A infection<sup><a id="xref-ref-59-2" class="xref-bibr" href="#ref-59">59</a>,<a id="xref-ref-60-2" class="xref-bibr" href="#ref-60">60</a>,<a id="xref-ref-63-1" class="xref-bibr" href="#ref-63">63</a>,<a id="xref-ref-64-1" class="xref-bibr" href="#ref-64">64</a></sup>. The X-ray structure of VSV M protein complexed with NUP98-RAE1<sup><a id="xref-ref-65-1" class="xref-bibr" href="#ref-65">65</a></sup> reveals key binding interactions that include a buried methionine residue on the M-protein packing into a hydrophobic pocket in RAE1, as well as neighboring acidic residues interacting with a basic patch on the NUP98-RAE1 complex (<a id="xref-fig-4-3" class="xref-fig" href="#F4">Fig 4b</a>). These binding features are also present in a conserved motif in the C-terminal region of SARS-CoV-2 Orf6 (<a id="xref-fig-4-4" class="xref-fig" href="#F4">Fig. 4b</a>, Extended Data Fig. 8), providing a structural hypothesis for the observed SARS-CoV-2–NUP98-RAE1 interaction. Moreover, a peptide containing the binding region of the VSV M protein was previously shown to outcompete RNA binding to NUP98-RAE1, suggesting a role in interfering with mRNA export<sup><a id="xref-ref-65-2" class="xref-bibr" href="#ref-65">65</a></sup>. These observations suggest a viral strategy to target the RNA nuclear export activity of RAE1, potentially revealing a mode of interferon antagonism by SARS-CoV-2.</p></div><div id="sec-6" class="subsection"><h3>The novel Orf10 of SARS-CoV-2 interacts with a Cullin ubiquitin ligase complex</h3><p id="p-22">Viruses commonly hijack ubiquitination pathways for replication and pathogenesis<sup><a id="xref-ref-66-1" class="xref-bibr" href="#ref-66">66</a></sup>. The novel Orf10 of SARS-CoV-2 interacts with multiple members of a Cullin 2 (CUL2) RING E3 ligase complex (<a id="xref-fig-4-5" class="xref-fig" href="#F4">Fig. 4c</a>), specifically the CUL2<sup>ZYG11B</sup> complex. ZYG11B, a substrate adapter of CUL2 that targets substrates with exposed N-terminal glycines for degradation<sup><a id="xref-ref-64-2" class="xref-bibr" href="#ref-64">64</a></sup>, is the highest scoring protein in the Orf10 interactome suggesting its direct interaction with Orf10. Orf10 may bind to the CUL2<sup>ZYG11B</sup> complex and hijack it for ubiquitination and degradation of restriction factors. The ubiquitin transfer to a substrate requires neddylation of CUL2 via NEDD8-activating enzyme (NAE), a druggable target that can be inhibited by the small molecule Pevonedistat<sup><a id="xref-ref-67-1" class="xref-bibr" href="#ref-67">67</a></sup> (<a id="xref-fig-4-6" class="xref-fig" href="#F4">Fig. 4c</a>).</p></div><div id="sec-7" class="subsection"><h3>SARS-CoV-2 envelope interacts with bromodomain proteins</h3><p id="p-23">Surprisingly, we find that the transmembrane protein E binds to the bromodomain-containing proteins BRD2 and BRD4 (<a id="xref-fig-4-7" class="xref-fig" href="#F4">Fig. 4d</a>, Extended Data Fig. 9), potentially disrupting BRD-histone binding by mimicking histone structure. BRD2 is a member of the bromodomain and extra-terminal (BET) domain family whose members bind acetylated histones to regulate gene transcription<sup><a id="xref-ref-68-1" class="xref-bibr" href="#ref-68">68</a></sup>. The N-terminus of histone 2A shares local sequence similarity over an alpha-helix of approximately 15 residues, some of which are in a transmembrane segment, of Protein E (<a id="xref-fig-4-8" class="xref-fig" href="#F4">Fig. 4d</a>). Moreover, this matching region of the histone is spanned by acetylated lysine residues shown to bind BRD2<sup><a id="xref-ref-69-1" class="xref-bibr" href="#ref-69">69</a></sup>. This analysis may suggest that Protein E mimics the histone to disrupt its interaction with BRD2, thus inducing changes in host’s protein expression that are beneficial to the virus.</p><p id="p-24">For a more comprehensive overview of the virus-host interactions we detected, see Supplemental Discussion.</p></div><div id="sec-8" class="subsection"><h3>Identification of existing drugs targeting SARS-CoV-2 human host factors</h3><p id="p-25">To identify small molecules targeting human proteins in the SARS-CoV-2 interactome, we sought ligands known to interact with the human proteins, often directly but also by pathway and complexes, drawing on chemoinformatics databases and analyses (Methods). Molecules were prioritized by the quality statistical significance of the interaction of the human and viral proteins, by their status as approved drugs, investigational new drugs (INDs, “clinical” in <a id="xref-table-wrap-1-1" class="xref-table" href="#T1">Table 1a</a>,<a id="xref-table-wrap-2-1" class="xref-table" href="#T2">b</a>), or as preclinical candidates, by their apparent selectivity, and by their ready availability (for purchase availability notes, see Supplemental Tables 3 and 4) Chemoinformatics searches of the literature yielded 15 approved drugs, four investigational new drugs (clinical), and 18 pre-clinical candidates (<a id="xref-table-wrap-1-2" class="xref-table" href="#T1">Table 1a</a>), while specialist knowledge revealed 12 approved drugs, 10 investigational new drugs (clinical), and 10 preclinical candidates (<a id="xref-table-wrap-2-2" class="xref-table" href="#T2">Table 1b</a>). Of the 332 human targets that interact with the viral bait proteins with high significance, 62 have drugs/INDs/preclinical molecules that modulate them (<a id="xref-fig-3-4" class="xref-fig" href="#F3">Fig. 3</a>). If we reduce our threshold slightly, we find an additional four human targets, revealing a total of 66 human targets (Supplementary Tables 3 and 4). The drug-human protein associations may be represented on its own, highlighting potentially exploitable interactions, and revealing new connections among the targets (<a id="xref-fig-5-1" class="xref-fig" href="#F5">Fig. 5a</a>).</p><div id="F5" class="fig pos-float type-figure  odd"><div class="highwire-figure"><div class="fig-inline-img-wrapper"><div class="fig-inline-img"><a href="https://www.biorxiv.org/content/biorxiv/early/2020/03/22/2020.03.22.002386/F5.large.jpg?width=800&amp;height=600&amp;carousel=1" title="Drug-human target network. (a) Significant interactions identified by AP-MS between SARS-CoV-2 baits (red diamonds) and human prey proteins (orange circles) are shown as in Fig 3. Chemoinformatic and target analysis identified approved drugs (green), clinical candidates (yellow), and preclinical candidates (purple) with experimental activities against the host proteins and processes, with representative chemicals shown. (b) Inosine Monophosphate Dehydrogenase 2 (IMPDH2) regulates de novo nucleic acid biosynthesis. It is a target for proliferative diseases including cancer78 and autoimmune disorders, for instance by the approved drug mycophenolic acid79, and as a broad spectrum antiviral by Ribavirin80. While Ribavirin has activity against SARS in vitro81, it has low tolerability, something that might be addressed by the more selective Merimepodib, which is in phase II clinical trials82. (c) The mammalian target of Rapamycin (mTOR) pathway is a master regulator of cell proliferation and autophagy, which viruses including Influenza A are known to modulate83,84. Several proteins that interact with SARS-CoV-2 baits, including components of the Respiratory complex 1 by Nsp7, Nsp12, and Orf9c, the leucine importer B(0)AT2 (SLC6A15)85,86 by Nsp6 and LARP1) by N (not shown). In addition to Rapamycin, the mTOR pathway can be indirectly modulated by metformin, a widely prescribed diabetes drug, and by Sapanisertib, a drug in clinical trials for solid tumors87." class="highwire-fragment fragment-images colorbox-load" rel="gallery-fragment-images-815890480" data-figure-caption="&lt;div class=&quot;highwire-markup&quot;&gt;&lt;div xmlns=&quot;http://www.w3.org/1999/xhtml&quot;&gt;&lt;span class=&quot;caption-title&quot;&gt;Drug-human target network.&lt;/span&gt; &lt;strong&gt;(a)&lt;/strong&gt; Significant interactions identified by AP-MS between SARS-CoV-2 baits (red diamonds) and human prey proteins (orange circles) are shown as in &lt;strong&gt;Fig 3&lt;/strong&gt;. Chemoinformatic and target analysis identified approved drugs (green), clinical candidates (yellow), and preclinical candidates (purple) with experimental activities against the host proteins and processes, with representative chemicals shown. (&lt;strong&gt;b&lt;/strong&gt;) Inosine Monophosphate Dehydrogenase 2 (IMPDH2) regulates de novo nucleic acid biosynthesis. It is a target for proliferative diseases including cancer&lt;sup&gt;78&lt;/sup&gt; and autoimmune disorders, for instance by the approved drug mycophenolic acid&lt;sup&gt;79&lt;/sup&gt;, and as a broad spectrum antiviral by Ribavirin&lt;sup&gt;80&lt;/sup&gt;. While Ribavirin has activity against SARS in vitro&lt;sup&gt;81&lt;/sup&gt;, it has low tolerability, something that might be addressed by the more selective Merimepodib, which is in phase II clinical trials&lt;sup&gt;82&lt;/sup&gt;. (&lt;strong&gt;c&lt;/strong&gt;) The mammalian target of Rapamycin (mTOR) pathway is a master regulator of cell proliferation and autophagy, which viruses including Influenza A are known to modulate&lt;sup&gt;83,84&lt;/sup&gt;. Several proteins that interact with SARS-CoV-2 baits, including components of the Respiratory complex 1 by Nsp7, Nsp12, and Orf9c, the leucine importer B(0)AT2 (SLC6A15)&lt;sup&gt;85,86&lt;/sup&gt; by Nsp6 and LARP1) by N (not shown). In addition to Rapamycin, the mTOR pathway can be indirectly modulated by metformin, a widely prescribed diabetes drug, and by Sapanisertib, a drug in clinical trials for solid tumors&lt;sup&gt;87&lt;/sup&gt;.&lt;/div&gt;&lt;/div&gt;" data-icon-position="" data-hide-link-title="0"><span class="hw-responsive-img"><img class="highwire-fragment fragment-image lazyload" alt="Drug-human target network. (a) Significant interactions identified by AP-MS between SARS-CoV-2 baits (red diamonds) and human prey proteins (orange circles) are shown as in Fig 3. Chemoinformatic and target analysis identified approved drugs (green), clinical candidates (yellow), and preclinical candidates (purple) with experimental activities against the host proteins and processes, with representative chemicals shown. (b) Inosine Monophosphate Dehydrogenase 2 (IMPDH2) regulates de novo nucleic acid biosynthesis. It is a target for proliferative diseases including cancer78 and autoimmune disorders, for instance by the approved drug mycophenolic acid79, and as a broad spectrum antiviral by Ribavirin80. While Ribavirin has activity against SARS in vitro81, it has low tolerability, something that might be addressed by the more selective Merimepodib, which is in phase II clinical trials82. (c) The mammalian target of Rapamycin (mTOR) pathway is a master regulator of cell proliferation and autophagy, which viruses including Influenza A are known to modulate83,84. Several proteins that interact with SARS-CoV-2 baits, including components of the Respiratory complex 1 by Nsp7, Nsp12, and Orf9c, the leucine importer B(0)AT2 (SLC6A15)85,86 by Nsp6 and LARP1) by N (not shown). In addition to Rapamycin, the mTOR pathway can be indirectly modulated by metformin, a widely prescribed diabetes drug, and by Sapanisertib, a drug in clinical trials for solid tumors87." src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="https://www.biorxiv.org/content/biorxiv/early/2020/03/22/2020.03.22.002386/F5.medium.gif" width="238" height="440"></span></a></div></div><ul class="highwire-figure-links inline"><li class="download-fig first"><a href="https://www.biorxiv.org/content/biorxiv/early/2020/03/22/2020.03.22.002386/F5.large.jpg?download=true" class="highwire-figure-link highwire-figure-link-download" title="Download Figure 5:" data-icon-position="" data-hide-link-title="0">Download figure</a></li><li class="new-tab last"><a href="https://www.biorxiv.org/content/biorxiv/early/2020/03/22/2020.03.22.002386/F5.large.jpg" class="highwire-figure-link highwire-figure-link-newtab" target="_blank" data-icon-position="" data-hide-link-title="0">Open in new tab</a></li></ul></div><div class="fig-caption"><span class="fig-label">Figure 5:</span> <span class="caption-title">Drug-human target network.</span><p id="p-26" class="first-child"><strong>(a)</strong> Significant interactions identified by AP-MS between SARS-CoV-2 baits (red diamonds) and human prey proteins (orange circles) are shown as in <strong><a id="xref-fig-3-5" class="xref-fig" href="#F3">Fig 3</a></strong>. Chemoinformatic and target analysis identified approved drugs (green), clinical candidates (yellow), and preclinical candidates (purple) with experimental activities against the host proteins and processes, with representative chemicals shown. (<strong>b</strong>) Inosine Monophosphate Dehydrogenase 2 (IMPDH2) regulates de novo nucleic acid biosynthesis. It is a target for proliferative diseases including cancer<sup><a id="xref-ref-78-1" class="xref-bibr" href="#ref-78">78</a></sup> and autoimmune disorders, for instance by the approved drug mycophenolic acid<sup><a id="xref-ref-79-1" class="xref-bibr" href="#ref-79">79</a></sup>, and as a broad spectrum antiviral by Ribavirin<sup><a id="xref-ref-80-1" class="xref-bibr" href="#ref-80">80</a></sup>. While Ribavirin has activity against SARS in vitro<sup><a id="xref-ref-81-1" class="xref-bibr" href="#ref-81">81</a></sup>, it has low tolerability, something that might be addressed by the more selective Merimepodib, which is in phase II clinical trials<sup><a id="xref-ref-82-1" class="xref-bibr" href="#ref-82">82</a></sup>. (<strong>c</strong>) The mammalian target of Rapamycin (mTOR) pathway is a master regulator of cell proliferation and autophagy, which viruses including Influenza A are known to modulate<sup><a id="xref-ref-83-1" class="xref-bibr" href="#ref-83">83</a>,<a id="xref-ref-84-1" class="xref-bibr" href="#ref-84">84</a></sup>. Several proteins that interact with SARS-CoV-2 baits, including components of the Respiratory complex 1 by Nsp7, Nsp12, and Orf9c, the leucine importer B(0)AT2 (SLC6A15)<sup><a id="xref-ref-85-1" class="xref-bibr" href="#ref-85">85</a>,<a id="xref-ref-86-1" class="xref-bibr" href="#ref-86">86</a></sup> by Nsp6 and LARP1) by N (not shown). In addition to Rapamycin, the mTOR pathway can be indirectly modulated by metformin, a widely prescribed diabetes drug, and by Sapanisertib, a drug in clinical trials for solid tumors<sup><a id="xref-ref-87-1" class="xref-bibr" href="#ref-87">87</a></sup>.</p><div class="sb-div caption-clear"></div></div></div><div id="T1" class="table pos-float"><div class="table-inline table-callout-links"><div class="callout"><span>View this table:</span><ul class="callout-links"><li class="view-inline first"><a href="" class="table-expand-inline" data-table-url="/highwire/markup/1221757/expansion?postprocessors=highwire_tables%2Chighwire_reclass%2Chighwire_figures%2Chighwire_math%2Chighwire_inline_linked_media%2Chighwire_embed&amp;table-expand-inline=1" data-icon-position="" data-hide-link-title="0">View inline</a></li><li class="view-popup last"><a href="/highwire/markup/1221757/expansion?width=1000&amp;height=500&amp;iframe=true&amp;postprocessors=highwire_tables%2Chighwire_reclass%2Chighwire_figures%2Chighwire_math%2Chighwire_inline_linked_media%2Chighwire_embed" class="colorbox colorbox-load table-expand-popup" rel="gallery-fragment-tables" data-icon-position="" data-hide-link-title="0">View popup</a></li></ul></div></div><div class="table-caption"><span class="table-label">Table 1a.</span> <span class="caption-title">Literature-derived<sup>a</sup> drugs and reagents that modulate SARS-Cov-2 interactors.</span><div class="sb-div caption-clear"></div></div></div><div id="T2" class="table pos-float"><div class="table-inline table-callout-links"><div class="callout"><span>View this table:</span><ul class="callout-links"><li class="view-inline first"><a href="" class="table-expand-inline" data-table-url="/highwire/markup/1221754/expansion?postprocessors=highwire_tables%2Chighwire_reclass%2Chighwire_figures%2Chighwire_math%2Chighwire_inline_linked_media%2Chighwire_embed&amp;table-expand-inline=1" data-icon-position="" data-hide-link-title="0">View inline</a></li><li class="view-popup last"><a href="/highwire/markup/1221754/expansion?width=1000&amp;height=500&amp;iframe=true&amp;postprocessors=highwire_tables%2Chighwire_reclass%2Chighwire_figures%2Chighwire_math%2Chighwire_inline_linked_media%2Chighwire_embed" class="colorbox colorbox-load table-expand-popup" rel="gallery-fragment-tables" data-icon-position="" data-hide-link-title="0">View popup</a></li></ul></div></div><div class="table-caption"><span class="table-label">Table 1b.</span> <span class="caption-title">Expert-identified<sup>a</sup> drugs and reagents that modulate SARS-CoV-2 interactors.</span><div class="sb-div caption-clear"></div></div></div><p id="p-27">There are several mechanistically interesting, and potentially disease-relevant drug-target interactions revealed in the chemoinformatic network (<a id="xref-fig-5-2" class="xref-fig" href="#F5">Fig. 5a</a>, Extended Data Fig 9). Among them, the well-known chemical probe, Bafilomycin A1, is a potent inhibitor of the human prey protein, the V1-ATPase. Bafilomycin’s inhibition of this cotransporter acts to prevent the acidification of the lysosome, inhibiting autophagy but also cellular trafficking, which could be potentially relevant for the viral life-cycle. Similarly, several well-known epigenetic regulators were prominent among the human “prey” interactors, including HDAC2, BRD2 and BRD4, which interact with viral proteins nsp5 and E, respectively (<a id="xref-fig-3-6" class="xref-fig" href="#F3">Figs. 3</a> and <a id="xref-fig-5-3" class="xref-fig" href="#F5">5a</a>). The approved drug Valproic acid (an anticonvulsant) and the pre-clinical candidate Apicidin inhibit HDAC2 with affinities of 5 and 120 nM, respectively, while clinical compounds like ABBV-744 and CPI-0610 act on the two bromodomains, with affinities of 2 and 39 nM, respectively, as do several preclinical compounds (<a id="xref-table-wrap-1-3" class="xref-table" href="#T1">Table 1a</a>,<a id="xref-table-wrap-2-3" class="xref-table" href="#T2">b</a>). As a final example, we were intrigued to observe that the SARS-CoV-2 Nsp6 protein interacts with the Sigma receptor, which is thought to participate in ER stress response<sup><a id="xref-ref-70-1" class="xref-bibr" href="#ref-70">70</a></sup>. Similarly, the Sigma2 receptor interacted with the vial protein orf9. Both Sigma1 and Sigma2 are promiscuous receptors that interact with many non-polar, cationic drugs. We prioritized several of these drugs based on potency or potential disease relevance, including the antipsychotic Haloperidol, which binds in the low nM range to both receptors, and Chloroquine, which is currently in clinical trials for COVID-19 and has mid-nM activity vs the Sigma1 receptor, and low uM activity against the Sigma2 receptor. Because many patients are already treated with drugs that have the Sigma receptors as off-targets, associating clinical outcomes with treatment with these drugs may merit investigation, a point to which we return. Finally, In addition to the druggable host factors, a few of which we have highlighted here, the viral-human interactome reveals many traditionally “undruggable” targets. Among these, for instance, are components of the centriole such as CEP250, which interacts with the viral Nsp13. Intriguingly, a very recent patent disclosure revealed a natural product, WDB002, that directly and specifically targets CEP250. As a natural product, WDB002 would likely be harder to source than the molecules on which we have focused on here, but may well merit investigation. Similarly, other “undruggable” targets may be revealed to have compounds that could usefully perturb the viral-human interaction network, and act as leads to therapeutics.</p><p id="p-28">Beyond direct interactions, several drug-pathway interactions seemed noteworthy. The human purine biosynthesis enzyme Inosine-5′-monophosphate dehydrogenase (IMPDH2) interacts with the viral protein nsp14. Several chemically diverse compounds inhibit IMPDH2, including the pre-clinical mycophenolic acid (20 nM), the approved antiviral drug ribavirin (200 nM), and the investigational new drug Merimepodib (10 nM) (<a id="xref-table-wrap-1-4" class="xref-table" href="#T1">Table 1a</a>). Intriguingly, the preclinical molecule Sanglifehrin A (<a id="xref-table-wrap-2-4" class="xref-table" href="#T2">Table 1b</a>) is known to act as a molecular glue linking IMPDH with cyclophilin A (<a id="xref-fig-5-4" class="xref-fig" href="#F5">Fig. 5b</a>), which itself is implicated in viral capsid packaging, even though it itself is not a human “prey” in the viral-human protein interactome. Similarly, direct viral-human interactions with proteins regulated by the mTORC1 pathway, such as LARP1, and FKBP7, which interact with the viral N and Orf8 proteins, led us to inhibitors of mTORC1, even though that kinase itself is not found to directly interact with a viral protein (<a id="xref-fig-5-5" class="xref-fig" href="#F5">Fig. 5c</a>). Thus, sapanisertib and rapamycin are low nM inhibitors of mTORC1, while metformin is an indirect modulator of this protein complex.</p><p id="p-29">To identify small molecules targeting human proteins in the SARS-CoV-2 interactome, we sought ligands known to interact with the human proteins, often directly but also by pathway and complexes, drawing on chemoinformatics databases and analyses (Methods). Molecules were prioritized by the quality statistical significance of the interaction of the human and viral proteins, by their status as approved drugs, investigational new drugs (“clinical” in <a id="xref-table-wrap-1-5" class="xref-table" href="#T1">Table 1a</a>,<a id="xref-table-wrap-2-5" class="xref-table" href="#T2">b</a>), or as preclinical candidates, by their apparent selectivity, and by their ready availability. Chemoinformatics searches of the literature yielded 15 approved drugs, four investigational new drugs (clinical), and 18 pre-clinical candidates (<a id="xref-table-wrap-1-6" class="xref-table" href="#T1">Table 1a</a>, Supplementary Table 3), while specialist knowledge revealed 12 approved drugs, 10 investigational new drugs (clinical), and 10 pre-clinical candidates (<a id="xref-table-wrap-2-6" class="xref-table" href="#T2">Table 1b</a>, Supplementary Table 4). Of the 332 human targets that interact with the viral bait proteins with high significance, 62 have drugs/clinical/preclinical molecules that modulate them (<a id="xref-fig-3-7" class="xref-fig" href="#F3">Fig. 3</a>). If we relax our threshold slightly, we reveal 66 human targets (Supplementary Tables 3 and 4). The drug-human protein associations may be represented on its own, highlighting potentially exploitable interactions, and revealing new connections among the targets (<a id="xref-fig-5-6" class="xref-fig" href="#F5">Fig. 5a</a>).</p></div></div><div class="section" id="sec-9"><h2 class="">Discussion</h2><p id="p-30">We have used affinity purification-mass spectrometry to identify 332 high-confidence SARS-CoV-2-human PPIs. We find the viral proteins connected to a wide array of biological processes, including protein trafficking, translation, transcription and ubiquitination regulation. Using a combination of a systematic chemoinformatic drug search with a pathway centric analysis, we uncovered close to 70 different drugs and compounds, including FDA approved drugs, compounds in clinical trials as well as preclinical compounds, targeting parts of the resulting network. We are currently testing these compounds for antiviral activity and encourage others to do the same as well as extract insights from the map that could have therapeutic value.</p><p id="p-31">More generally, this proteomic/chemoinformatic analysis is not only identifying drug and clinical molecules that might perturb the viral-human interactome, it gives these potentially therapeutic perturbations a mechanistic context. Among those that may be infection relevant are the inhibition of lysosomal acidification and trafficking with Bafilomycin A1, via inhibition of V-ATPase<sup><a id="xref-ref-71-1" class="xref-bibr" href="#ref-71">71</a></sup>, and modulation of the ER stress and the protein unfolding response pathway by targeting the Sigma1 and Sigma2 receptor by drugs like haloperidol (<a id="xref-fig-5-7" class="xref-fig" href="#F5">Fig. 5a</a>, <a id="xref-table-wrap-1-7" class="xref-table" href="#T1">Tables 1a</a>,<a id="xref-table-wrap-2-7" class="xref-table" href="#T2">b</a>). Indeed, several of the human proteins in the interactome are targeted by drugs that have emerged phenotypically as candidate therapeutics for treating Covid-19, such as chloroquine<sup><a id="xref-ref-72-1" class="xref-bibr" href="#ref-72">72</a>,<a id="xref-ref-73-1" class="xref-bibr" href="#ref-73">73</a></sup>. While we do not pretend to have identified the molecular basis of chloroquine’s putative activity, we do note that this drug targets the Sigma1 and Sigma2 receptors at mid-nM and low mM concentrations, respectively. Similarly, antibiotics like azithromycin have also been mooted as treatments for Covid-19. While this too remains to be demonstrated, we note that Azithromycin has off-target activity against human mitochondrial ribosomes, components of which interact with the SARS-CoV-2 Nsp8 protein (MRPS5, MRPS27, MRPS2, and MRPS25). Other antibiotics that also have an off-target effect on mitochondrial ribosomes, such as chloramphenicol, tigecycline, and Linezolid<sup><a id="xref-ref-74-1" class="xref-bibr" href="#ref-74">74</a>,<a id="xref-ref-75-1" class="xref-bibr" href="#ref-75">75</a></sup> may also merit study for efficacy. Indeed, this logic may be extended. Many Covid-19 patients will be on the drugs identified here, treating pre-existing conditions. It may be useful to correlate clinical outcomes with the taking of these drugs, cross-referencing with the networks described here. In some senses, this is already occurring phenomenologically, leading to concerns about ACE inhibitors such as captopril and enalapril, and for NSAIDs. What this study provides is a systematic schema for making such clinical/drug associations going forward, giving them a mechanistic context that allows investigators to seek them directly.</p><p id="p-32">Systematic genetic validation using genetic-based approaches<sup><a id="xref-ref-76-1" class="xref-bibr" href="#ref-76">76</a>,<a id="xref-ref-77-1" class="xref-bibr" href="#ref-77">77</a></sup> will be key to determine the functional relevance of these interactions and if the human proteins are being used by the virus or are fighting off infection, information that would inform future pharmacological studies. <em>It is important to note that pharmacological intervention with the agents we identified in this study could be either detrimental or beneficial for infection.</em> For instance, the HDAC2 inhibitors may compound the potential action of the Nsp5 protease to hydrolyze this human protein. Future work will involve generation of protein-protein interaction maps in different human cell types, as well as bat cells, and the study of related coronaviruses including SARS-CoV, MERS-CoV and the less virulent OC43<sup><a id="xref-ref-5-2" class="xref-bibr" href="#ref-5">5</a></sup>, data that will allow for valuable cross-species and viral evolution studies. Targeted biochemical and structural studies will also be crucial for a deeper understanding of the viral-host complexes, which will inform more targeted drug design.</p><p id="p-33">Along with SARS-CoV-2, we have previously utilized global affinity purification-mass spectrometry (AP-MS) analysis to map the host-pathogen interfaces of a number of human pathogens including Ebola<sup><a id="xref-ref-22-2" class="xref-bibr" href="#ref-22">22</a></sup>, Dengue<sup><a id="xref-ref-30-2" class="xref-bibr" href="#ref-30">30</a></sup>, Zika<sup><a id="xref-ref-30-3" class="xref-bibr" href="#ref-30">30</a></sup>, Herpesvirus<sup><a id="xref-ref-29-1" class="xref-bibr" href="#ref-29">29</a></sup>, Hepatitis C<sup><a id="xref-ref-28-1" class="xref-bibr" href="#ref-28">28</a></sup>, Tuberculosis<sup><a id="xref-ref-27-2" class="xref-bibr" href="#ref-27">27</a></sup>, Chlamydia<sup><a id="xref-ref-26-1" class="xref-bibr" href="#ref-26">26</a></sup>, Enteroviruses<sup><a id="xref-ref-25-1" class="xref-bibr" href="#ref-25">25</a></sup>, HIV<sup><a id="xref-ref-19-4" class="xref-bibr" href="#ref-19">19</a></sup>, HPV<sup><a id="xref-ref-24-1" class="xref-bibr" href="#ref-24">24</a></sup>, and West Nile Fever<sup><a id="xref-ref-23-2" class="xref-bibr" href="#ref-23">23</a></sup>. Excitingly, we have uncovered both shared and unique mechanisms in which these pathogens co-opt the host machinery during the course of infection. Although host-directed therapy is often not explored for combatting pathogenic infections, it would be interesting to use this information to identify host factors that could serve as targets that would harbor pan-pathogenic activity so that when the next virus undergoes zoonosis, we will have treatment options available.</p></div><div id="sec-11" class="subsection"><p id="p-44">Supplementary Information is available for this paper.</p><p id="p-45">Correspondence and requests for materials should be addressed to <span class="em-link"><span class="em-addr">nevan.krogan{at}ucsf.edu</span></span></p><p id="p-46">Reprints and permissions information is available at <a href="http://www.nature.com/reprints">www.nature.com/reprints</a></p><p id="p-47">The authors have not filed for patent protection on the SARS-CoV-2 host interactions or the use of predicted drugs for treating COVID-19 to ensure all the information is freely available to accelerate the discovery of a treatment.</p></div><div class="section" id="sec-12"><h2 class="">MATERIALS AND METHODS</h2><div class="section" id="sec-13"><h3>Genome annotation</h3><p id="p-50">The genbank sequence for SARS-CoV-2 isolate 2019-nCoV/USA-WA1/2020, accession <a class="external-ref external-ref-type-gen" href="/lookup/external-ref?link_type=GEN&amp;access_num=MN985325&amp;atom=%2Fbiorxiv%2Fearly%2F2020%2F03%2F22%2F2020.03.22.002386.atom">MN985325</a>, was downloaded on January 24, 2020. In total, we identified 29 open reading frames and proteolytically mature proteins encoded by SARS-CoV-2<sup><a id="xref-ref-1-5" class="xref-bibr" href="#ref-1">1</a>,<a id="xref-ref-16-6" class="xref-bibr" href="#ref-16">16</a></sup>. Proteolytic products resulting from Nsp3 and Nsp5-mediated cleavage of the Orf1a / Orf1ab polyprotein were predicted based on the protease specificity of SARS-CoV proteases<sup><a id="xref-ref-88-1" class="xref-bibr" href="#ref-88">88</a></sup>, and 16 predicted nonstructural proteins (Nsps) were subsequently cloned (Nsp1-Nsp16). For the proteases Nsp3 (papain-like / Plpro) and Nsp5 (3Clike / 3CLpro), we also designed catalytic dyad/triad mutants: Nsp3 C857A<sup><a id="xref-ref-89-1" class="xref-bibr" href="#ref-89">89</a></sup> and Nsp5 C145A <sup><a id="xref-ref-90-1" class="xref-bibr" href="#ref-90">90</a>,<a id="xref-ref-91-1" class="xref-bibr" href="#ref-91">91</a></sup>. Open reading frames at the 3’ end of the viral genome annotated in the original genbank file included 4 Structural proteins: S, E, M, N, and the additional open reading frames Orf3a, Orf6, Orf7a, Orf8, and Orf10. Based on analysis of open reading frames in the genome and comparisons with other annotated SARS-CoV open reading frames, we annotated a further four open reading frames: Orf3b, Orf7b, Orf9b, and Orf9c.</p></div><div class="section" id="sec-14"><h3>Cell culture</h3><p id="p-51">HEK293T cells were cultured in Dulbecco’s Modified Eagle’s Medium (Corning) supplemented with 10% Fetal Bovine Serum (Gibco, Life Technologies) and 1% Penicillin-Streptomycin (Corning) and maintained at 37°C in a humidified atmosphere of 5% CO2.</p></div><div class="section" id="sec-15"><h3>Transfection</h3><p id="p-52">For each affinity purification, ten million HEK293T cells were plated per 15-cm dish and transfected with up to 15 μg of individual Strep-tagged expression constructs after 20-24 hours. Total plasmid was normalized to 15 μg with empty vector and complexed with PolyJet Transfection Reagent (SignaGen Laboratories) at a 1:3 μg:μl ratio of plasmid to transfection reagent based on manufacturer’s recommendations. After more than 38 hours, cells were dissociated at room temperature using 10 ml Dulbecco’s Phosphate Buffered Saline without calcium and magnesium (D-PBS) supplemented with 10 mM EDTA for at least 5 minutes and subsequently washed with 10 ml D-PBS. Each step was followed by centrifugation at 200 xg, 4°C for 5 minutes. Cell pellets were frozen on dry ice and stored at - 80°C. At least three biological replicates were independently prepared for affinity purification.</p></div><div class="section" id="sec-16"><h3>Affinity purification</h3><p id="p-53">Frozen cell pellets were thawed on ice for 15-20 minutes and suspended in 1 ml Lysis Buffer [IP Buffer (50 mM Tris-HCl, pH 7.4 at 4°C, 150 mM NaCl, 1 mM EDTA) supplemented with 0.5% Nonidet P 40 Substitute (NP40; Fluka Analytical) and cOmplete mini EDTA-free protease and PhosSTOP phosphatase inhibitor cocktails (Roche)]. Samples were then frozen on dry ice for 10-20 minutes and partially thawed at 37°C before incubation on a tube rotator for 30 minutes at 4°C and centrifugation at 13,000 xg, 4°C for 15 minutes to pellet debris. After reserving 50 μl lysate, up to 48 samples were arrayed into a 96-well Deepwell plate for affinity purification on the KingFisher Flex Purification System (Thermo Scientific) as follows: MagStrep “type3” beads (30 μl; IBA Lifesciences) were equilibrated twice with 1 ml Wash Buffer (IP Buffer supplemented with 0.05% NP40) and incubated with 0.95 ml lysate for 2 hours. Beads were washed three times with 1 ml Wash Buffer and then once with 1 ml IP Buffer. To directly digest bead-bound proteins as well as elute proteins with biotin, beads were manually suspended in IP Buffer and divided in half before transferring to 50 μl Denaturation-Reduction Buffer (2 M urea, 50 mM Tris-HCl pH 8.0, 1 mM DTT) and 50 μl 1x Buffer BXT (IBA Lifesciences) dispensed into a single 96-well KF microtiter plate, respectively. Purified proteins were first eluted at room temperature for 30 minutes with constant shaking at 1,100 rpm on a ThermoMixer C incubator. After removing eluates, on-bead digestion proceeded (below). Strep-tagged protein expression in lysates and enrichment in eluates were assessed by western blot and silver stain, respectively. The KingFisher Flex Purification System was placed in the cold room and allowed to equilibrate to 4°C overnight before use. All automated protocol steps were performed using the slow mix speed and the following mix times: 30 seconds for equilibration/wash steps, 2 hours for binding, and 1 minute for final bead release. Three 10 second bead collection times were used between all steps.</p></div><div class="section" id="sec-17"><h3>On-bead digestion</h3><p id="p-54">Bead-bound proteins were denatured and reduced at 37°C for 30 minutes and after bringing to room temperature, alkylated in the dark with 3 mM iodoacetamide for 45 minutes and quenched with 3 mM DTT for 10 minutes. Proteins were then incubated at 37°C, initially for 4 hours with 1.5 μl trypsin (0.5 μg/μl; Promega) and then another 1-2 hours with 0.5 μl additional trypsin. To offset evaporation, 15 μl 50 mM Tris-HCl, pH 8.0 were added before trypsin digestion. All steps were performed with constant shaking at 1,100 rpm on a ThermoMixer C incubator. Resulting peptides were combined with 50 μl 50 mM Tris-HCl, pH 8.0 used to rinse beads and acidified with trifluoroacetic acid (0.5% final, pH &lt; 2.0). Acidified peptides were desalted for MS analysis using a BioPureSPE Mini 96-Well Plate (20mg PROTO 300 C18; The Nest Group, Inc.) according to standard protocols.</p></div><div class="section" id="sec-18"><h3>Mass spectrometry data acquisition and analysis</h3><p id="p-55">Samples were re-suspended in 4% formic acid, 2% acetonitrile solution, and separated by a reversed-phase gradient over a nanoflow C18 column (Dr. Maisch). Each sample was analyzed on two different mass spectrometers. First, a 75 min acquisition, in which peptides were directly injected via a Easy-nLC 1200 (Thermo) into a Q-Exactive Plus mass spectrometer (Thermo), with all MS1 and MS2 spectra collected in the orbitrap. For all acquisitions, QCloud was used to control instrument longitudinal performance during the project<sup><a id="xref-ref-92-1" class="xref-bibr" href="#ref-92">92</a></sup>. All proteomic data was searched against the human proteome (uniprot reviewed sequences downloaded February 28th, 2020), EGFP sequence, and the SARS-CoV-2 protein sequences using the default settings for MaxQuant<sup><a id="xref-ref-93-1" class="xref-bibr" href="#ref-93">93</a>,<a id="xref-ref-94-1" class="xref-bibr" href="#ref-94">94</a></sup>. Detected peptides and proteins were filtered to 1% false discovery rate in MaxQuant, and identified proteins were then subjected to protein-protein interaction scoring with both SAINTexpress<sup><a id="xref-ref-20-2" class="xref-bibr" href="#ref-20">20</a></sup> and MiST<sup><a id="xref-ref-19-5" class="xref-bibr" href="#ref-19">19</a>,<a id="xref-ref-95-1" class="xref-bibr" href="#ref-95">95</a></sup>. We applied a two step filtering strategy to determine the final list of reported interactors which relied on two different scoring stringency cutoffs. In the first step, we chose all protein interactions that possess a MiST score ≥ 0.7, a SAINTexpress BFDR ≤ 0.05 and an average spectral count ≥ 2. For all proteins that fulfilled these criteria we extracted information about stable protein complexes they participate in from the CORUM<sup><a id="xref-ref-96-1" class="xref-bibr" href="#ref-96">96</a></sup> database of known protein complexes. In the second step we then relaxed the stringency and recovered additional interactors that (1) form complexes with interactors determined in filtering step 1 and (2) fulfill the following criteria: MiST score ≥ 0.6, SAINTexpress BFDR ≤ 0.05 and average spectral counts ≥ 2. Proteins that fulfilled filtering criteria in either step 1 or step 2 were considered to be HC-PPIs and visualized with cytoscape<sup><a id="xref-ref-97-1" class="xref-bibr" href="#ref-97">97</a></sup>. Using this filtering criteria, nearly all of our baits recovered a number of HC-PPIs in close alignment with previous datasets reporting an average of ∼6 PPIs per bait<sup><a id="xref-ref-98-1" class="xref-bibr" href="#ref-98">98</a></sup>. However, for a subset of baits (Orf8, Nsp8, Nsp13, and orf9c) we observed a much higher number of PPIs passing these filtering criteria. For these four baits, the MiST scoring was instead performed using an larger in-house database of 87 baits that were prepared and processed in an analogous manner to this SARS-CoV-2 dataset. This was done to provide a more comprehensive collection of baits for comparison, to minimize the classification of non-specifically binding background proteins as HC-PPIs. All mass spectrometry raw data and search results files have been deposited to the ProteomeXchange Consortium via the PRIDE partner repository with the dataset identifier PXD018117<sup><a id="xref-ref-99-1" class="xref-bibr" href="#ref-99">99</a>,<a id="xref-ref-100-1" class="xref-bibr" href="#ref-100">100</a></sup>. PPI networks have also been uploaded to NDEx.</p></div><div class="section" id="sec-19"><h3>Gene Ontology Over-representation Analysis</h3><p id="p-56">The targets of each bait were tested for enrichment of Gene Ontology (GO Biological Process) terms. The over-representation analysis (ORA) was performed using the enricher function of clusterProfiler package in R with default parameters. The gene ontology terms were obtained from the c5 category of Molecular Signature Database (MSigDBv6.1). Significant GO terms (1% FDR) were identified and further refined to select non-redundant terms. In order to select non-redundant gene sets, we first constructed a GO term tree based on distances (1-Jaccard Similarity Coefficients of shared genes) between the significant terms. The GO term tree was cut at a specific level (h=0.99) to identify clusters of non-redundant gene sets. For a bait with multiple significant terms belonging to the same cluster, we selected the broadest term i.e. largest gene set size.</p></div><div class="section" id="sec-20"><h3>Orf6 peptide modeling</h3><p id="p-57">The proposed interaction between Orf6 and the NUP98-RAE1 complex was modeled in PyRosetta 4<sup><a id="xref-ref-101-1" class="xref-bibr" href="#ref-101">101</a></sup> (release v2020.02-dev61090) using the crystal structure of Vesicular stomatitis virus matrix (M) protein bound to NUP98-RAE1 as a template<sup><a id="xref-ref-65-3" class="xref-bibr" href="#ref-65">65</a></sup> (PDB 4OWR downloaded from the PDB-REDO server<sup><a id="xref-ref-102-1" class="xref-bibr" href="#ref-102">102</a></sup>). The M protein chain (C) was truncated after residue 54 to restrict the model to the putative interaction motif in Orf6 (M protein residues 49-54, sequence DEMDTH). These residues were mutated to the Orf6 sequence, QPMEID, using the <em>mutate_residue</em> function in the module <em>pyrosetta.toolbox</em>, without repacking at this initial step. After all six residues were mutated, the full model was relaxed to a low energy conformation using the <em>FastRelax</em> protocol in the module <em>pyrosetta.rosetta.protocols.relax. FastRelax</em> was run with constraints to starting coordinates and scored with the ref2015 score function. The resulting model was inspected for any large energetic penalties associated with the modeled peptide residues or those NUP98 and RAE1 residues interacting with the peptide, and was found to have none. The model was visualized in PyMOL (The PyMOL Molecular Graphics System, Version 2.3.4 Schrödinger, LLC.).</p></div><div class="section" id="sec-21"><h3>CUL2<sup>ZYG11B</sup> homology model generation</h3><p id="p-58">The CRL2<sup>ZYG11B</sup> homology model was built with Swissmodel<sup><a id="xref-ref-103-1" class="xref-bibr" href="#ref-103">103</a></sup> and Modeller<sup><a id="xref-ref-104-1" class="xref-bibr" href="#ref-104">104</a></sup> by using the homology template of each domain from PDB database (PDB codes: 4b8o, 5jh5,1g03, and 6r7n). The ZYG11B model has two structured domains: a leucine rich repeat (LRR) and Armadillo Repeat (ARM) at the N and C-terminus respectively. The linker between each domain was not modelled due to high flexibility between residues 32 to 49 and residues 304 to 322. Putative protein interaction surfaces on ZYG11B were modelled based on contiguous surface exposed residues that are conserved in ZYG11B orthologues from <em>C. elegans to H. sapiens</em> (ZY11B_HUMAN; ZY11B_MOUSE; F1M8P2_RAT; ZYG11_XENLA; ZYG11_DANRE; ZYG11_CAEEL) and located at typical substrate binding sites in the homologous structures of LRR and ARM domain co-complexes.</p></div><div class="section" id="sec-22"><h3>Alignment of Protein E and Histone H2A</h3><p id="p-59">In order to align protein E and histone H2A, the structure of the protein E SARS-CoV homolog (PDB ID: 2MM4) was compared to the human nucleosome structure (PDB ID: 6K1K). Protein E was structurally aligned to the histone subunits using Pymol’s “<em>align”</em> function (<a href="https://pymolwiki.org/index.php/Align">https://pymolwiki.org/index.php/Align</a>). <em>Align</em> performs a sequence alignment followed by a structural superposition, and then carries out zero or more cycles of refinement in order to reject structural outliers found during the fit. The best superposition was obtained for H2A residues 49-60 &amp; 63-70 and Protein E residues 25-44 at an RMSD of 2.8Å, as reported in <a id="xref-fig-4-9" class="xref-fig" href="#F4">Figure 4d</a>.</p></div></div><div class="section" id="sec-23"><h2 class="">SUPPLEMENTARY INFORMATION</h2><p id="p-60">Supplementary table 1: Scoring results for all baits and all proteins</p><p id="p-61">Supplementary table 2: SARS-CoV 2 high confidence interactors</p><p id="p-62">Supplementary table 3: Literature-derived drugs and reagents that modulate SARS-Cov-2 interactors. Drug-target associations drawn from chemoinformatic searches of the literature, including information about purchasability</p><p id="p-63">Supplementary table 4: Expert-identified drugs and reagents that modulate SARS-CoV-2 interactors. Drug-target associations drawn from expert knowledge of human protein interactors of SARS-Co-V2 and reagents and drugs that modulate them; not readily available from the chemoinformatically-searchable literature</p><p id="p-64">Supplementary table 5: Raw chemical associations to prey proteins IUPHAR/BPS Guide to Pharmacology (2020-3-12)</p><p id="p-65">Supplementary table 6: Raw chemical associations to prey proteins ChEMBL25</p><p id="p-66">Supplementary Methods: Computational methods used to propagate tables and supplemental figures</p><p id="p-67">Supplementary Discussion: In depth look at the SARS-CoV-2 individual bait subnetworks</p></div><div class="section ack" id="ack-1"><h2 class="">ACKNOWLEDGEMENTS</h2><p id="p-48">We thank Joshua Sarlo for his artistic contributions to the manuscript.</p><p id="p-49">This research was funded by grants from the National Institutes of Health (P50AI150476, U19AI135990, U19AI135972, R01AI143292, R01AI120694, P01A1063302, and R01AI122747 to N.J.K.; R35GM122481 to B.K.S.; 1R01CA221969 and 1R01CA244550 to K.M.S.; K08HL124068 to J.S.C.; 1F32CA236347-01 to J.E.M.); funding from F. Hoffmann-La Roche and Vir Biotechnology and gifts from The Ron Conway Family. K.M.S is an investigator of the Howard Hughes Medical Institute.</p></div><div class="section fn-group" id="fn-group-1"><h2>Footnotes</h2><ul><li class="fn-conflict" id="fn-1"><p id="p-1">Conflicts: The <strong>Krogan</strong> Laboratory has received research support from Vir Biotechnology and F. Hoffmann-La Roche. <strong>Kevan Shokat</strong> has consulting agreements for the following companies involving cash and/or stock compensation: Black Diamond Therapeutics, BridGene Biosciences, Denali Therapeutics, Dice Molecules, eFFECTOR Therapeutics, Erasca, Genentech/Roche, Janssen Pharmaceuticals, Kumquat Biosciences, Kura Oncology, Merck, Mitokinin, Petra Pharma, Qulab Inc. Revolution Medicines, Type6 Therapeutics, Venthera, Wellspring Biosciences (Araxes Pharma). <strong>Jack Taunton</strong> is a cofounder and shareholder of Global Blood Therapeutics, Principia Biopharma, Kezar Life Sciences, and Cedilla Therapeutics. Jack Taunton and Phillip P. Sharp are listed as inventors on a provisional patent application describing PS3061.</p></li></ul></div><div class="section glossary"><h2 class="">Abbreviations</h2><dl id="def-list-1"><dt id="def-item-1">HC-PPIs<span class="def-item-dt-sep"></span></dt><dd>High confidence protein-protein interactions<span class="def-item-dd-sep"></span></dd><dt id="def-item-2">PPIs<span class="def-item-dt-sep"></span></dt><dd>protein-protein interaction<span class="def-item-dd-sep"></span></dd><dt id="def-item-3">AP-MS<span class="def-item-dt-sep"></span></dt><dd>affinity purification-mass spectrometry<span class="def-item-dd-sep"></span></dd><dt id="def-item-4">COVID-19<span class="def-item-dt-sep"></span></dt><dd>Coronavirus Disease-2019<span class="def-item-dd-sep"></span></dd><dt id="def-item-5">ACE2<span class="def-item-dt-sep"></span></dt><dd>angiotensin converting enzyme 2<span class="def-item-dd-sep"></span></dd><dt id="def-item-6">Orf<span class="def-item-dt-sep"></span></dt><dd>open reading frame<span class="def-item-dd-sep"></span></dd><dt id="def-item-7">Nsp3<span class="def-item-dt-sep"></span></dt><dd>papain-like protease<span class="def-item-dd-sep"></span></dd><dt id="def-item-8">Nsp5<span class="def-item-dt-sep"></span></dt><dd>main protease<span class="def-item-dd-sep"></span></dd><dt id="def-item-9">Nsp<span class="def-item-dt-sep"></span></dt><dd>nonstructural protein<span class="def-item-dd-sep"></span></dd><dt id="def-item-10">TPM<span class="def-item-dt-sep"></span></dt><dd>transcripts per million</dd></dl></div><div class="section ref-list" id="ref-list-1"><h2 class="">REFERENCES</h2><ol class="cit-list ref-use-labels"><li><span class="ref-label">1.</span><a class="rev-xref-ref" href="#xref-ref-1-1" title="View reference 1. in text" id="ref-1">↵</a><div class="cit ref-cit ref-journal" id="cit-2020.03.22.002386v1.1"><div class="cit-metadata"><cite><span class="cit-auth"><span class="cit-name-surname">Wu</span>,  <span class="cit-name-given-names">F.</span></span> <span class="cit-etal">et al.</span> <span class="cit-article-title">A new coronavirus associated with human respiratory disease in China</span>. <abbr class="cit-jnl-abbrev">Nature</abbr> <span class="cit-vol">579</span>, <span class="cit-fpage">265</span>–<span class="cit-lpage">269</span> (<span class="cit-pub-date">2020</span>).</cite></div><div class="cit-extra"><a href="{openurl}?query=rft.jtitle%253DNature%26rft.volume%253D579%26rft.spage%253D265%26rft_id%253Dinfo%253Apmid%252Fhttp%253A%252F%252Fwww.n%26rft.genre%253Darticle%26rft_val_fmt%253Dinfo%253Aofi%252Ffmt%253Akev%253Amtx%253Ajournal%26ctx_ver%253DZ39.88-2004%26url_ver%253DZ39.88-2004%26url_ctx_fmt%253Dinfo%253Aofi%252Ffmt%253Akev%253Amtx%253Actx" class="cit-ref-sprinkles cit-ref-sprinkles-openurl cit-ref-sprinkles-open-url"><span>OpenUrl</span></a><a href="/lookup/external-ref?access_num=http://www.n&amp;link_type=MED&amp;atom=%2Fbiorxiv%2Fearly%2F2020%2F03%2F22%2F2020.03.22.002386.atom" class="cit-ref-sprinkles cit-ref-sprinkles-medline"><span>PubMed</span></a></div></div></li><li><span class="ref-label">2.</span><a class="rev-xref-ref" href="#xref-ref-2-1" title="View reference 2. in text" id="ref-2">↵</a><div class="cit ref-cit ref-journal" id="cit-2020.03.22.002386v1.2"><div class="cit-metadata"><cite><span class="cit-auth cit-collab">Novel Coronavirus (2019-nCoV) situation reports</span>. <a href="https://coronavirus-2019/situation-reports">https://coronavirus-2019/situation-reports</a>.</cite></div><div class="cit-extra"></div></div></li><li><span class="ref-label">3.</span><a class="rev-xref-ref" href="#xref-ref-3-1" title="View reference 3. in text" id="ref-3">↵</a><div class="cit ref-cit ref-journal" id="cit-2020.03.22.002386v1.3"><div class="cit-metadata"><cite><span class="cit-auth"><span class="cit-name-surname">Wang</span>,  <span class="cit-name-given-names">C.</span></span>, <span class="cit-auth"><span class="cit-name-surname">Horby</span>,  <span class="cit-name-given-names">P. W.</span></span>, <span class="cit-auth"><span class="cit-name-surname">Hayden</span>,  <span class="cit-name-given-names">F. G.</span></span> &amp; <span class="cit-auth"><span class="cit-name-surname">Gao</span>,  <span class="cit-name-given-names">G. F.</span></span> <span class="cit-article-title">A novel coronavirus outbreak of global health concern</span>. <abbr class="cit-jnl-abbrev">The Lancet</abbr> vol. <span class="cit-vol">395</span> <span class="cit-fpage">470</span>–<span class="cit-lpage">473</span> (<span class="cit-pub-date">2020</span>).</cite></div><div class="cit-extra"><a href="{openurl}?query=rft.jtitle%253DThe%2BLancet%26rft.volume%253D395%26rft.spage%253D470%26rft.genre%253Darticle%26rft_val_fmt%253Dinfo%253Aofi%252Ffmt%253Akev%253Amtx%253Ajournal%26ctx_ver%253DZ39.88-2004%26url_ver%253DZ39.88-2004%26url_ctx_fmt%253Dinfo%253Aofi%252Ffmt%253Akev%253Amtx%253Actx" class="cit-ref-sprinkles cit-ref-sprinkles-openurl cit-ref-sprinkles-open-url"><span>OpenUrl</span></a></div></div></li><li><span class="ref-label">4.</span><a class="rev-xref-ref" href="#xref-ref-4-1" title="View reference 4. in text" id="ref-4">↵</a><div class="cit ref-cit ref-journal" id="cit-2020.03.22.002386v1.4"><div class="cit-metadata"><cite><span class="cit-auth"><span class="cit-name-surname">Zhu</span>,  <span class="cit-name-given-names">N.</span></span> <span class="cit-etal">et al.</span> <span class="cit-article-title">China Novel Coronavirus Investigating and Research Team. A novel coronavirus from patients with pneumonia in China, 2019</span>. <abbr class="cit-jnl-abbrev">N. Engl. J. Med</abbr>. <span class="cit-vol">382</span>, <span class="cit-fpage">727</span>–<span class="cit-lpage">733</span> (<span class="cit-pub-date">2020</span>).</cite></div><div class="cit-extra"><a href="{openurl}?query=rft.jtitle%253DN.%2BEngl.%2BJ.%2BMed%26rft.volume%253D382%26rft.spage%253D727%26rft_id%253Dinfo%253Apmid%252Fhttp%253A%252F%252Fwww.n%26rft.genre%253Darticle%26rft_val_fmt%253Dinfo%253Aofi%252Ffmt%253Akev%253Amtx%253Ajournal%26ctx_ver%253DZ39.88-2004%26url_ver%253DZ39.88-2004%26url_ctx_fmt%253Dinfo%253Aofi%252Ffmt%253Akev%253Amtx%253Actx" class="cit-ref-sprinkles cit-ref-sprinkles-openurl cit-ref-sprinkles-open-url"><span>OpenUrl</span></a><a href="/lookup/external-ref?access_num=http://www.n&amp;link_type=MED&amp;atom=%2Fbiorxiv%2Fearly%2F2020%2F03%2F22%2F2020.03.22.002386.atom" class="cit-ref-sprinkles cit-ref-sprinkles-medline"><span>PubMed</span></a></div></div></li><li><span class="ref-label">5.</span><a class="rev-xref-ref" href="#xref-ref-5-1" title="View reference 5. in text" id="ref-5">↵</a><div class="cit ref-cit ref-journal" id="cit-2020.03.22.002386v1.5" data-doi="10.1016/j.tim.2016.03.003"><div class="cit-metadata"><cite><span class="cit-auth"><span class="cit-name-surname">Su</span>,  <span class="cit-name-given-names">S.</span></span> <span class="cit-etal">et al.</span> <span class="cit-article-title">Epidemiology, Genetic Recombination, and Pathogenesis of Coronaviruses</span>. <abbr class="cit-jnl-abbrev">Trends Microbiol</abbr>. <span class="cit-vol">24</span>, <span class="cit-fpage">490</span>–<span class="cit-lpage">502</span> (<span class="cit-pub-date">2016</span>).</cite></div><div class="cit-extra"><a href="{openurl}?query=rft.jtitle%253DTrends%2BMicrobiol%26rft.volume%253D24%26rft.spage%253D490%26rft_id%253Dinfo%253Adoi%252F10.1016%252Fj.tim.2016.03.003%26rft_id%253Dinfo%253Apmid%252F27012512%26rft.genre%253Darticle%26rft_val_fmt%253Dinfo%253Aofi%252Ffmt%253Akev%253Amtx%253Ajournal%26ctx_ver%253DZ39.88-2004%26url_ver%253DZ39.88-2004%26url_ctx_fmt%253Dinfo%253Aofi%252Ffmt%253Akev%253Amtx%253Actx" class="cit-ref-sprinkles cit-ref-sprinkles-openurl cit-ref-sprinkles-open-url"><span>OpenUrl</span></a><a href="/lookup/external-ref?access_num=10.1016/j.tim.2016.03.003&amp;link_type=DOI" class="cit-ref-sprinkles cit-ref-sprinkles-doi cit-ref-sprinkles-crossref"><span>CrossRef</span></a><a href="/lookup/external-ref?access_num=27012512&amp;link_type=MED&amp;atom=%2Fbiorxiv%2Fearly%2F2020%2F03%2F22%2F2020.03.22.002386.atom" class="cit-ref-sprinkles cit-ref-sprinkles-medline"><span>PubMed</span></a></div></div></li><li><span class="ref-label">6.</span><a class="rev-xref-ref" href="#xref-ref-6-1" title="View reference 6. in text" id="ref-6">↵</a><div class="cit ref-cit ref-journal" id="cit-2020.03.22.002386v1.6" data-doi="10.1038/nrmicro.2016.81"><div class="cit-metadata"><cite><span class="cit-auth"><span class="cit-name-surname">Wit</span>,  <span class="cit-name-given-names">E. de</span></span>, <span class="cit-auth"><span class="cit-name-surname">de Wit</span>,  <span class="cit-name-given-names">E.</span></span>, <span class="cit-auth"><span class="cit-name-surname">van Doremalen</span>,  <span class="cit-name-given-names">N.</span></span>, <span class="cit-auth"><span class="cit-name-surname">Falzarano</span>,  <span class="cit-name-given-names">D.</span></span> &amp; <span class="cit-auth"><span class="cit-name-surname">Munster</span>,  <span class="cit-name-given-names">V. J.</span></span> <span class="cit-article-title">SARS and MERS: recent insights into emerging coronaviruses</span>. <abbr class="cit-jnl-abbrev">Nature Reviews Microbiology</abbr> vol. <span class="cit-vol">14</span> <span class="cit-fpage">523</span>–<span class="cit-lpage">534</span> (<span class="cit-pub-date">2016</span>).</cite></div><div class="cit-extra"><a href="{openurl}?query=rft.jtitle%253DNature%2BReviews%2BMicrobiology%26rft.volume%253D14%26rft.spage%253D523%26rft_id%253Dinfo%253Adoi%252F10.1038%252Fnrmicro.2016.81%26rft.genre%253Darticle%26rft_val_fmt%253Dinfo%253Aofi%252Ffmt%253Akev%253Amtx%253Ajournal%26ctx_ver%253DZ39.88-2004%26url_ver%253DZ39.88-2004%26url_ctx_fmt%253Dinfo%253Aofi%252Ffmt%253Akev%253Amtx%253Actx" class="cit-ref-sprinkles cit-ref-sprinkles-openurl cit-ref-sprinkles-open-url"><span>OpenUrl</span></a><a href="/lookup/external-ref?access_num=10.1038/nrmicro.2016.81&amp;link_type=DOI" class="cit-ref-sprinkles cit-ref-sprinkles-doi cit-ref-sprinkles-crossref"><span>CrossRef</span></a></div></div></li></ol></div><span class="highwire-journal-article-marker-end"></span></div></div></div></body></html>

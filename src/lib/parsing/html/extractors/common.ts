@@ -173,3 +173,8 @@ export function makeExtractor(spec: SiteSpec): Extractor {
     },
   };
 }
+
+/** True when the element has a heading as a direct child (so it names its own section). */
+export function hasOwnHeading(el: Element): boolean {
+  return [...el.children].some((c) => HEADING.test(c.tagName.toLowerCase()));
+}

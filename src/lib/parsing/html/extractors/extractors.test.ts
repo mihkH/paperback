@@ -4,10 +4,15 @@ import { describe, expect, it } from 'vitest';
 import type { Block, ParsedDoc, Section } from '../../model';
 import { parseHtml } from '../parseHtml';
 import { arxivExtractor } from './arxiv';
+import { biorxivExtractor } from './biorxiv';
 import { elsevierExtractor } from './elsevier';
+import { frontiersExtractor } from './frontiers';
 import { EXTRACTORS } from './index';
+import { mdpiExtractor } from './mdpi';
 import { natureExtractor } from './nature';
+import { plosExtractor } from './plos';
 import { pmcExtractor } from './pmc';
+import { wileyExtractor } from './wiley';
 
 const fixture = (name: string) =>
   readFileSync(resolve(process.cwd(), 'src/test/fixtures/html/sites', name), 'utf8');
@@ -17,6 +22,11 @@ const URLS = {
   arxiv: 'https://arxiv.org/html/1706.03762',
   nature: 'https://www.nature.com/articles/s41586-020-2649-2',
   cell: 'https://www.cell.com/cell/fulltext/S0092-8674(24)00000-0',
+  biorxiv: 'https://www.biorxiv.org/content/10.1101/2020.03.22.002386v1.full',
+  plos: 'https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0185542',
+  wiley: 'https://onlinelibrary.wiley.com/doi/full/10.1111/jbi.00000',
+  mdpi: 'https://www.mdpi.com/2072-6643/14/1/1/htm',
+  frontiers: 'https://www.frontiersin.org/articles/10.3389/fnins.2013.00267/full',
 };
 
 const flat = (sections: Section[]): Section[] =>
@@ -35,6 +45,11 @@ describe('extractor matching', () => {
     ['arxiv', arxivExtractor],
     ['nature', natureExtractor],
     ['cell', elsevierExtractor],
+    ['biorxiv', biorxivExtractor],
+    ['plos', plosExtractor],
+    ['wiley', wileyExtractor],
+    ['mdpi', mdpiExtractor],
+    ['frontiers', frontiersExtractor],
   ] as const;
   const empty = dom('<html><body></body></html>');
   for (const [key, ex] of cases) {
@@ -57,10 +72,43 @@ describe('extractor matching', () => {
     expect(m(natureExtractor, 'https://notnature.com/x')).toBe(false);
     expect(m(elsevierExtractor, 'https://www.sciencedirect.com/science/article/pii/S0000000000000000')).toBe(true);
     expect(m(elsevierExtractor, 'https://www.thelancet.com/journals/lancet/article/PIIS0000-0000(00)00000-0/fulltext')).toBe(true);
+    expect(m(biorxivExtractor, 'https://www.medrxiv.org/content/10.1101/2020.01.01.20000000v1.full')).toBe(true);
+    expect(m(biorxivExtractor, 'https://connect.biorxiv.org/about')).toBe(true);
+    expect(m(plosExtractor, 'https://journals.plos.org/plosbiology/article?id=10.1371/journal.pbio.0000000')).toBe(true);
+    expect(m(plosExtractor, 'https://plos.org/about')).toBe(false);
+    expect(m(wileyExtractor, 'https://analyticalsciencejournals.onlinelibrary.wiley.com/doi/full/10.1002/x')).toBe(true);
+    expect(m(wileyExtractor, 'https://www.wiley.com/en-us')).toBe(false);
+    expect(m(mdpiExtractor, 'https://www.mdpi.com/2072-6643/14/1/1')).toBe(true);
+    expect(m(mdpiExtractor, 'https://notmdpi.com/x')).toBe(false);
+    expect(m(frontiersExtractor, 'https://www.frontiersin.org/journals/neuroscience/articles/10.3389/fnins.2024.000000/full')).toBe(true);
+    expect(m(frontiersExtractor, 'https://frontiersin.org.evil.example/x')).toBe(false);
+  });
+
+  it('also matches by a distinctive article container on an unknown host', () => {
+    const other = new URL('https://proxy.example.org/article');
+    const m = (ex: { matches(u: URL, d: Document): boolean }, html: string) => ex.matches(other, dom(html));
+    expect(m(biorxivExtractor, '<html><head><meta name="citation_journal_title" content="medRxiv"></head><body></body></html>')).toBe(true);
+    expect(m(plosExtractor, '<html><body><div class="article-text" id="artText"></div></body></html>')).toBe(true);
+    expect(m(wileyExtractor, '<html><body><div class="article__body"><section class="article-section__content"></section></div></body></html>')).toBe(true);
+    expect(m(mdpiExtractor, '<html><body><div class="html-body"><div class="html-p">x</div></div></body></html>')).toBe(true);
+    expect(m(frontiersExtractor, '<html><body><div class="ArticleDetailsV4"><div class="ArticleContent"></div></div></body></html>')).toBe(true);
+    for (const ex of [biorxivExtractor, plosExtractor, wileyExtractor, mdpiExtractor, frontiersExtractor]) {
+      expect(m(ex, '<html><body><p>nothing</p></body></html>')).toBe(false);
+    }
   });
 
   it('registers the extractors in order', () => {
-    expect(EXTRACTORS.map((e) => e.name)).toEqual(['pmc', 'arxiv', 'nature', 'elsevier']);
+    expect(EXTRACTORS.map((e) => e.name)).toEqual([
+      'pmc',
+      'arxiv',
+      'nature',
+      'elsevier',
+      'biorxiv',
+      'plos',
+      'wiley',
+      'mdpi',
+      'frontiers',
+    ]);
   });
 });
 
@@ -247,5 +295,189 @@ describe('Elsevier/Cell extractor (synthetic page)', () => {
   it('drops a paragraph that is only UI chrome but keeps its neighbours', () => {
     const intro = doc.sections[3].blocks.filter((b) => b.kind === 'paragraph');
     expect(intro).toHaveLength(2);
+  });
+});
+
+describe('bioRxiv/medRxiv extractor (real page)', () => {
+  const doc = parseHtml(fixture('biorxiv.html'), URLS.biorxiv);
+  it('extracts metadata and section headings as written', () => {
+    expect(doc.title).toBe('A SARS-CoV-2-Human Protein-Protein Interaction Map Reveals Drug Targets and Potential Drug-Repurposing');
+    expect(doc.journal).toBe('bioRxiv');
+    expect(doc.doi).toBe('10.1101/2020.03.22.002386');
+    expect(doc.sections.map((s) => s.heading)).toEqual([
+      'ABSTRACT',
+      'MAIN',
+      'Discussion',
+      'MATERIALS AND METHODS',
+      'SUPPLEMENTARY INFORMATION',
+      'ACKNOWLEDGEMENTS',
+      'Footnotes',
+      'REFERENCES',
+    ]);
+    expect(doc.sections[1].children).toHaveLength(7);
+    expect(doc.sections[1].children?.[0].heading).toBe('Cloning and expression of predicted SARS-CoV-2 proteins');
+  });
+  it('extracts figures with lazy-loaded images and no chrome', () => {
+    expect(kindCount(doc, 'figure')).toBe(5);
+    const fig = blocksOf(doc).find((b) => b.kind === 'figure');
+    if (fig?.kind !== 'figure' || fig.image.type !== 'remote') throw new Error('no figure');
+    expect(fig.label).toBe('Figure 1');
+    expect(fig.image.url).toMatch(/^https:\/\/www\.biorxiv\.org\/content\/biorxiv\/early\/2020\/03\/22\/.*F1\.medium\.gif$/);
+    expect(texts(doc).filter((t) => CHROME.test(t))).toEqual([]);
+  });
+  it('keeps table captions as text when the table body is loaded separately', () => {
+    expect(texts(doc).some((t) => t.startsWith('Table 1a.'))).toBe(true);
+  });
+  it('counts as full text', () => {
+    expect(doc.completeness).toBe('full');
+  });
+});
+
+describe('PLOS extractor (real page)', () => {
+  const doc = parseHtml(fixture('plos.html'), URLS.plos);
+  it('extracts metadata and nested sections', () => {
+    expect(doc.title).toMatch(/^Renal cold storage followed by transplantation/);
+    expect(doc.journal).toBe('PLOS ONE');
+    expect(doc.doi).toBe('10.1371/journal.pone.0185542');
+    expect(doc.sections.map((s) => s.heading)).toEqual([
+      'Abstract',
+      'Introduction',
+      'Methods',
+      'Results',
+      'Discussion',
+      'Supporting information',
+      'Acknowledgments',
+      'References',
+    ]);
+    expect(doc.sections[0].children?.map((c) => c.heading)).toEqual(['Background', 'Methods', 'Results', 'Conclusions']);
+    const control = doc.sections[2].children?.find((c) => c.heading.startsWith('Control groups'));
+    expect(control?.children?.map((c) => c.heading)).toEqual(['Autotransplant surgery.', 'Sham surgery.']);
+    expect(control?.children?.[0].level).toBe(3);
+  });
+  it('extracts figures with labels, captions and absolute images', () => {
+    expect(kindCount(doc, 'figure')).toBe(8);
+    const fig = blocksOf(doc).find((b) => b.kind === 'figure');
+    if (fig?.kind !== 'figure' || fig.image.type !== 'remote') throw new Error('no figure');
+    expect(fig.label).toBe('Fig 1');
+    expect(fig.caption).toContain('Schematic of five rat surgical groups used in this study.');
+    expect(fig.caption).toContain('The left panel depicts the sham surgery');
+    expect(fig.image.url).toMatch(/^https:\/\/journals\.plos\.org\/plosone\/article\/figure\/image/);
+  });
+  it('has no UI chrome and no reference entries', () => {
+    expect(texts(doc).filter((t) => CHROME.test(t) || /^Download:/.test(t))).toEqual([]);
+    expect(doc.sections[doc.sections.length - 1].blocks).toEqual([]);
+    expect(doc.completeness).toBe('full');
+  });
+});
+
+describe('Wiley extractor (synthetic page)', () => {
+  const doc = parseHtml(fixture('wiley.html'), URLS.wiley);
+  it('extracts numbered headings exactly as written', () => {
+    expect(doc.title).toBe('Seed Dispersal Networks in Fragmented Forests');
+    expect(doc.journal).toBe('Journal of Biogeography');
+    expect(doc.sections.map((s) => s.heading)).toEqual([
+      'Abstract',
+      '1 INTRODUCTION',
+      '2 METHODS',
+      '3 RESULTS',
+      '4 DISCUSSION',
+      'REFERENCES',
+    ]);
+    expect(doc.sections[2].children?.map((c) => c.heading)).toEqual(['2.1 Study sites', '2.2 Network analysis']);
+    expect(doc.sections[2].children?.[0].level).toBe(2);
+  });
+  it('extracts the figure and table without viewer chrome', () => {
+    expect(kindCount(doc, 'figure')).toBe(1);
+    expect(kindCount(doc, 'table')).toBe(1);
+    const fig = blocksOf(doc).find((b) => b.kind === 'figure');
+    if (fig?.kind !== 'figure') throw new Error('no figure');
+    expect(fig.label).toBe('Figure 1');
+    expect(fig.caption).toBe('Figure 1 Map of the twelve forest remnants sampled in this study.');
+    expect(fig.image).toEqual({ type: 'remote', url: 'https://onlinelibrary.wiley.com/cms/asset/fig1.png' });
+    const table = blocksOf(doc).find((b) => b.kind === 'table');
+    if (table?.kind !== 'table') throw new Error('no table');
+    expect(table.label).toBe('Table 1');
+    expect(table.html).toContain('<td>0.31</td>');
+    expect(texts(doc).filter((t) => CHROME.test(t))).toEqual([]);
+  });
+});
+
+describe('MDPI extractor (synthetic page)', () => {
+  const doc = parseHtml(fixture('mdpi.html'), URLS.mdpi);
+  it('extracts numbered headings and html-p paragraphs', () => {
+    expect(doc.title).toBe('Dietary Fibre and Gut Microbiota in Adults');
+    expect(doc.sections.map((s) => s.heading)).toEqual([
+      'Abstract',
+      '1. Introduction',
+      '2. Materials and Methods',
+      '3. Results',
+      '4. Conclusions',
+      'References',
+    ]);
+    expect(doc.sections[2].children?.map((c) => c.heading)).toEqual(['2.1. Search Strategy', '2.2. Data Extraction']);
+    expect(doc.sections[1].blocks.map((b) => (b.kind === 'paragraph' ? b.text : ''))).toEqual([
+      'Fibre fermentation by gut bacteria yields short-chain fatty acids.',
+      'We reviewed controlled feeding trials in healthy adults.',
+    ]);
+  });
+  it('extracts the figure and table without chrome or footnotes', () => {
+    expect(kindCount(doc, 'figure')).toBe(1);
+    expect(kindCount(doc, 'table')).toBe(1);
+    const fig = blocksOf(doc).find((b) => b.kind === 'figure');
+    if (fig?.kind !== 'figure') throw new Error('no figure');
+    expect(fig.label).toBe('Figure 1');
+    expect(fig.image).toEqual({
+      type: 'remote',
+      url: 'https://www.mdpi.com/nu/nu-00000/article_deploy/html/images/nu-00000-g001-550.jpg',
+    });
+    expect(texts(doc).filter((t) => CHROME.test(t) || t.startsWith('Abbreviations:'))).toEqual([]);
+    const table = blocksOf(doc).find((b) => b.kind === 'table');
+    expect(table?.kind === 'table' && table.label).toBe('Table 1');
+  });
+});
+
+describe('Frontiers extractor (real page)', () => {
+  const doc = parseHtml(fixture('frontiers.html'), URLS.frontiers);
+  it('extracts metadata and numbered section headings', () => {
+    expect(doc.title).toBe('MEG and EEG data analysis with MNE-Python');
+    expect(doc.doi).toBe('10.3389/fnins.2013.00267');
+    expect(doc.sections.map((s) => s.heading)).toEqual([
+      'Abstract',
+      '1. Introduction',
+      '2. The MNE-Python standard workflow for M/EEG data analysis',
+      '3. Advanced examples',
+      '4. Discussion',
+      'Statements',
+    ]);
+    expect(doc.sections[2].children?.map((c) => c.heading)).toEqual([
+      '2.1. Sample datasets',
+      '2.2. Design, application programming interface (API) and data structures',
+      '2.3. Preprocessing',
+      '2.4. Linear inverse methods',
+      '2.5. Surface-based normalization',
+    ]);
+    expect(doc.sections[5].children?.map((c) => c.heading)).toEqual([
+      'Funding',
+      'Acknowledgments',
+      'Conflict of interest',
+      'Footnotes',
+      'References',
+    ]);
+  });
+  it('extracts figures and tables with labels and no chrome', () => {
+    expect(kindCount(doc, 'figure')).toBe(10);
+    expect(kindCount(doc, 'table')).toBe(5);
+    const fig = blocksOf(doc).find((b) => b.kind === 'figure');
+    if (fig?.kind !== 'figure' || fig.image.type !== 'remote') throw new Error('no figure');
+    expect(fig.label).toBe('Figure 1');
+    expect(fig.caption).toContain('Noisy raw MEG magnetometer signals');
+    expect(fig.image.url).toMatch(/^https:\/\/www\.frontiersin\.org\/files\/Articles\/70133\//);
+    const table = blocksOf(doc).find((b) => b.kind === 'table');
+    expect(table?.kind === 'table' && table.label).toBe('Table 1');
+    expect(texts(doc).filter((t) => CHROME.test(t) || /^(Download|Expand) /.test(t))).toEqual([]);
+  });
+  it('drops the publisher summary box and reference numbers', () => {
+    expect(texts(doc).some((t) => t.startsWith('Keywords') || t.includes('Creative Commons'))).toBe(false);
+    expect(texts(doc).filter((t) => /^\d+$/.test(t))).toEqual([]);
   });
 });
