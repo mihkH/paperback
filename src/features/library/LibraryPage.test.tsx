@@ -149,16 +149,22 @@ describe('LibraryPage', () => {
   describe('list', () => {
     beforeEach(() => {
       useLibraryStore.setState({
-        entries: [entry('a'), entry('b', { completeness: 'abstract-only', origin: 'upload', fileName: 'b.pdf' })],
+        entries: [
+          entry('a'),
+          entry('b', { completeness: 'abstract-only', origin: 'upload', fileName: 'b.pdf' }),
+          entry('c', { completeness: 'partial' }),
+        ],
       });
     });
 
     it('shows title, source, badge and links to the reader', () => {
       renderPage();
       expect(screen.getByRole('link', { name: /Paper a/ })).toHaveAttribute('href', '/read/a');
-      expect(screen.getByText('example.org')).toBeInTheDocument();
+      expect(screen.getAllByText('example.org').length).toBeGreaterThan(0);
       expect(screen.getByText('b.pdf')).toBeInTheDocument();
       expect(screen.getAllByText('Abstract only')).toHaveLength(1);
+      expect(screen.getAllByText('Partial')).toHaveLength(1);
+      expect(screen.getByRole('link', { name: /Paper c/ })).toHaveTextContent('Partial');
     });
 
     it('removes after confirming and keeps on cancel', async () => {

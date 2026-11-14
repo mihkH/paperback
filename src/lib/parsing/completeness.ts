@@ -21,7 +21,9 @@ export function assessCompleteness(sections: Section[]): Completeness {
     }
   };
   walk(sections);
-  if (chars >= 3000 && counted >= 2) return 'full';
+  // Several body sections with 3000+ chars, or one long body (single "Article" pages,
+  // uniform-font PDFs) with 6000+ chars.
+  if ((chars >= 3000 && counted >= 2) || chars >= 6000) return 'full';
   if (chars < 1500) return 'abstract-only';
   return 'partial';
 }

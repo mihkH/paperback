@@ -26,6 +26,7 @@ export function PaperListItem({ entry, onRemove }: Props) {
         <span className={styles.meta}>
           <span className={styles.source}>{sourceLabel(entry)}</span>
           {entry.completeness === 'abstract-only' && <span className={styles.badge}>Abstract only</span>}
+          {entry.completeness === 'partial' && <span className={styles.badge}>Partial</span>}
           <span>{formatRelativeTime(entry.lastOpenedAt)}</span>
         </span>
         <ProgressBar value={entry.progressPct} label={`Progress for ${entry.title}`} />

@@ -21,6 +21,15 @@ describe('assessCompleteness', () => {
   it('is partial when 3000 chars sit in one section', () => {
     expect(assessCompleteness([section(0, 'Intro', 3000)])).toBe('partial');
   });
+  it('is partial at 5999 chars in one section', () => {
+    expect(assessCompleteness([section(0, 'Article', 5999)])).toBe('partial');
+  });
+  it('is full at 6000 chars in a single section', () => {
+    expect(assessCompleteness([section(0, 'Article', 6000)])).toBe('full');
+  });
+  it('is partial at 1500 chars', () => {
+    expect(assessCompleteness([section(0, 'Intro', 1500)])).toBe('partial');
+  });
   it('is abstract-only below 1500 chars', () => {
     expect(assessCompleteness([section(0, 'Intro', 1499)])).toBe('abstract-only');
   });

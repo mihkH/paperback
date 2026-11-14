@@ -106,6 +106,20 @@ describe('ReaderPage', () => {
     expect(screen.getByRole('link', { name: /Library|Upload|home/i })).toHaveAttribute('href', '/');
   });
 
+  it('shows the partial banner with a link home', async () => {
+    await renderReader(makePaper({ completeness: 'partial' }));
+    expect(
+      await screen.findByText('Parts of this paper may be missing. Upload the PDF for the complete text.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Library|Upload|home/i })).toHaveAttribute('href', '/');
+  });
+
+  it('shows no completeness banner for a full paper', async () => {
+    await renderReader();
+    await screen.findByRole('heading', { level: 1, name: 'A Fine Paper' });
+    expect(screen.queryByText(/Parts of this paper may be missing/)).not.toBeInTheDocument();
+  });
+
   it('shows a message with a link back when the paper is missing', async () => {
     await renderReader(null, 'nope');
     expect(await screen.findByText("This paper isn't in your library any more.")).toBeInTheDocument();
