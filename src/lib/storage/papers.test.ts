@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Paper } from '../parsing/model';
 
-const fail = vi.hoisted(() => ({ on: false }));
+const fail = vi.hoisted(() => ({ on: false, key: null as string | null }));
 vi.mock('idb-keyval', async () => {
   const actual = await vi.importActual<typeof import('idb-keyval')>('idb-keyval');
   return {
     ...actual,
     set: (key: IDBValidKey, value: unknown, store?: unknown) => {
-      if (fail.on && String(key).startsWith('paper:')) {
+      if ((fail.on && String(key).startsWith('paper:')) || fail.key === String(key)) {
         return Promise.reject(new DOMException('', 'QuotaExceededError'));
       }
       return actual.set(key, value, store as never);
@@ -32,8 +32,12 @@ const paper = (id: string): Paper => ({
 
 beforeEach(async () => {
   fail.on = false;
+  fail.key = null;
   await clearAllPapers();
 });
+
+// Plain strings stand in for image blobs so their contents can be compared after a round trip.
+const img = (key: string, body: string) => ({ key, blob: body as unknown as Blob });
 
 describe('papers storage', () => {
   it('saves and gets a paper', async () => {
@@ -54,5 +58,34 @@ describe('papers storage', () => {
     ).rejects.toBeInstanceOf(StorageFullError);
     expect(await getImage('img:p1:s0-b1')).toBeUndefined();
     expect(await getPaper('p1')).toBeUndefined();
+  });
+  it('a failed re-import keeps the existing paper and its images', async () => {
+    const old = { ...paper('p1'), title: 'Old' };
+    await savePaper(old, [img('img:p1:a', 'old-a'), img('img:p1:b', 'old-b')]);
+    fail.key = 'img:p1:c';
+    await expect(
+      savePaper({ ...paper('p1'), title: 'New' }, [img('img:p1:a', 'new-a'), img('img:p1:c', 'new-c')]),
+    ).rejects.toBeInstanceOf(StorageFullError);
+    expect(await getPaper('p1')).toEqual(old);
+    expect(await getImage('img:p1:a')).toBe('old-a');
+    expect(await getImage('img:p1:b')).toBe('old-b');
+    expect(await getImage('img:p1:c')).toBeUndefined();
+  });
+  it('a failed paper write on re-import keeps the existing paper', async () => {
+    const old = { ...paper('p1'), title: 'Old' };
+    await savePaper(old, [img('img:p1:a', 'old-a')]);
+    fail.on = true;
+    await expect(savePaper({ ...paper('p1'), title: 'New' }, [img('img:p1:a', 'new-a')])).rejects.toBeInstanceOf(
+      StorageFullError,
+    );
+    expect(await getPaper('p1')).toEqual(old);
+    expect(await getImage('img:p1:a')).toBe('old-a');
+  });
+  it('a successful re-import deletes images the new paper no longer uses', async () => {
+    await savePaper(paper('p1'), [img('img:p1:a', 'old-a'), img('img:p1:b', 'old-b')]);
+    await savePaper({ ...paper('p1'), title: 'New' }, [img('img:p1:a', 'new-a')]);
+    expect(await getImage('img:p1:a')).toBe('new-a');
+    expect(await getImage('img:p1:b')).toBeUndefined();
+    expect((await getPaper('p1'))?.title).toBe('New');
   });
 });
