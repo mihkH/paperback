@@ -6,7 +6,7 @@
   border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
-.scroll table { border-collapse: collapse; font-size: 0.875rem; }
+.scroll table { min-width: 100%; border-collapse: collapse; font-size: 0.875rem; }
 .scroll th,
 .scroll td {
   padding: 6px var(--space-3);
