@@ -28,6 +28,8 @@
   --color-accent-strong: #a64e08;
   --color-on-accent: #1d0e00;
   --color-accent-glow: rgba(239, 125, 26, 0.32);
+  /* Light ground needs the deep orange for a 3:1 ring; dark keeps the bright one. */
+  --color-focus: var(--color-accent-strong);
   --color-highlight-bg: rgba(239, 125, 26, 0.13);
   --color-highlight-edge: rgba(166, 78, 8, 0.38);
   --color-danger: #c42b2f;
@@ -95,6 +97,7 @@
   --color-accent-strong: #ffad66;
   --color-on-accent: #1d0e00;
   --color-accent-glow: rgba(255, 154, 61, 0.38);
+  --color-focus: var(--color-accent);
   --color-highlight-bg: rgba(255, 154, 61, 0.12);
   --color-highlight-edge: rgba(255, 154, 61, 0.35);
   --color-danger: #c8302f;
@@ -133,6 +136,7 @@
     --color-accent-strong: #ffad66;
     --color-on-accent: #1d0e00;
     --color-accent-glow: rgba(255, 154, 61, 0.38);
+    --color-focus: var(--color-accent);
     --color-highlight-bg: rgba(255, 154, 61, 0.12);
     --color-highlight-edge: rgba(255, 154, 61, 0.35);
     --color-danger: #c8302f;
