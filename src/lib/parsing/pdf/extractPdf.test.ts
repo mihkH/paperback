@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Block, Section } from '../model';
-import { extractPdf, PdfNoTextError } from './extractPdf';
+import { extractPdf, PdfNoTextError, PdfOpenError } from './extractPdf';
 
 const load = (name: string): ArrayBuffer => {
   const buf = readFileSync(resolve(process.cwd(), 'src/test/fixtures/pdf', name));
@@ -78,5 +78,49 @@ describe('extractPdf', () => {
     await expect(extractPdf(load('scanned.pdf'), { paperId: 'p2', renderImages: false })).rejects.toBeInstanceOf(
       PdfNoTextError,
     );
+  });
+
+  it('rejects a non-PDF file with PdfOpenError("invalid")', async () => {
+    const bytes = new TextEncoder().encode('<html>not a pdf</html>'.repeat(20)).buffer as ArrayBuffer;
+    const err = await extractPdf(bytes, { paperId: 'p3', renderImages: false }).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(PdfOpenError);
+    expect((err as PdfOpenError).reason).toBe('invalid');
+  });
+});
+
+describe('extractPdf open failures (mocked pdf.js)', () => {
+  afterEach(() => {
+    vi.doUnmock('./pdfjsLoader');
+    vi.resetModules();
+  });
+
+  const withOpenFailure = async (name: string) => {
+    vi.resetModules();
+    const destroy = vi.fn(async () => undefined);
+    const failure = Object.assign(new Error(name), { name });
+    vi.doMock('./pdfjsLoader', () => ({
+      standardFontDataUrl: undefined,
+      loadPdfjs: async () => ({ getDocument: () => ({ promise: Promise.reject(failure), destroy }) }),
+    }));
+    const mod = await import('./extractPdf');
+    const err = await mod.extractPdf(new ArrayBuffer(8), { paperId: 'p', renderImages: false }).catch((e) => e);
+    return { err: err as { name: string; reason?: string }, destroy };
+  };
+
+  it.each([
+    ['PasswordException', 'password'],
+    ['InvalidPDFException', 'invalid'],
+    ['MissingPDFException', 'invalid'],
+    ['UnexpectedResponseException', 'invalid'],
+  ])('maps %s to PdfOpenError(%s) and destroys the loading task', async (name, reason) => {
+    const { err, destroy } = await withOpenFailure(name);
+    expect(err).toMatchObject({ name: 'PdfOpenError', reason });
+    expect(destroy).toHaveBeenCalled();
+  });
+
+  it('passes other errors through but still destroys the task', async () => {
+    const { err, destroy } = await withOpenFailure('AbortException');
+    expect(err.name).toBe('AbortException');
+    expect(destroy).toHaveBeenCalled();
   });
 });

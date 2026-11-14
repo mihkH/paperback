@@ -1,5 +1,5 @@
 import { FetchError } from '../../lib/net/fetchClient';
-import { PdfNoTextError } from '../../lib/parsing/pdf/extractPdf';
+import { PdfNoTextError, PdfOpenError } from '../../lib/parsing/pdf/extractPdf';
 import { StorageFullError } from '../../lib/storage/papers';
 
 export type ImportStage = 'fetching' | 'parsing' | 'saving';
@@ -14,7 +14,10 @@ export type ImportErrorCode =
   | 'too_large'
   | 'network'
   | 'storage_full'
-  | 'rate_limited';
+  | 'rate_limited'
+  | 'app_updated'
+  | 'bad_pdf'
+  | 'pdf_password';
 
 const OFFER_UPLOAD: readonly ImportErrorCode[] = ['blocked', 'not_found', 'network', 'not_a_paper'];
 
@@ -43,7 +46,13 @@ const MESSAGES: Record<ImportErrorCode, string> = {
   network: "Couldn't reach that site. Check your connection and try again.",
   storage_full: 'Your device storage is full. Remove some papers from your library and try again.',
   rate_limited: 'Too many imports in a short time. Wait a minute and try again.',
+  app_updated: 'Paperback was updated. Reload the page and try again.',
+  bad_pdf: "This file couldn't be opened as a PDF.",
+  pdf_password: 'This PDF is password-protected. Remove the password and try again.',
 };
+
+// A lazy chunk from the previous deploy is gone (Chrome/Firefox wording, then Safari's).
+const STALE_CHUNK = /Failed to fetch dynamically imported module|Importing a module script failed/;
 
 export function importErrorMessage(e: ImportError): string {
   return MESSAGES[e.code];
@@ -54,6 +63,8 @@ export function toImportError(e: unknown): ImportError {
   if (e instanceof ImportError) return e;
   if (e instanceof PdfNoTextError) return new ImportError('no_text', e);
   if (e instanceof StorageFullError) return new ImportError('storage_full', e);
+  if (e instanceof PdfOpenError) return new ImportError(e.reason === 'password' ? 'pdf_password' : 'bad_pdf', e);
+  if (e instanceof TypeError && STALE_CHUNK.test(e.message)) return new ImportError('app_updated', e);
   if (e instanceof FetchError) {
     switch (e.code) {
       case 'unauthorized':

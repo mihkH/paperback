@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import type { Paper } from '../../lib/parsing/model';
+import { trackImport } from './importActivity';
 import { toImportError, type ImportError, type ImportStage } from './importErrors';
 import { importFromFile, importFromUrl } from './importPaper';
 
@@ -14,7 +15,9 @@ export function useImport() {
     setStage(null);
     try {
       const opts = { force, onStage: setStage };
-      const r = 'url' in input ? await importFromUrl(input.url, opts) : await importFromFile(input.file, opts);
+      const r = await trackImport(() =>
+        'url' in input ? importFromUrl(input.url, opts) : importFromFile(input.file, opts),
+      );
       if (r.existed) {
         setExisting(r.paper);
         return null;

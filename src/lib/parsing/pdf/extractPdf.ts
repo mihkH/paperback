@@ -14,6 +14,27 @@ export class PdfNoTextError extends Error {
   }
 }
 
+/** pdf.js could not open the file: it isn't a (readable) PDF, or it needs a password. */
+export class PdfOpenError extends Error {
+  readonly reason: 'invalid' | 'password';
+  readonly cause?: unknown;
+  constructor(reason: 'invalid' | 'password', cause?: unknown) {
+    super(reason === 'password' ? 'The PDF is password-protected' : 'The file could not be opened as a PDF');
+    this.name = 'PdfOpenError';
+    this.reason = reason;
+    this.cause = cause;
+  }
+}
+
+const INVALID_PDF = new Set(['InvalidPDFException', 'MissingPDFException', 'UnexpectedResponseException']);
+
+function toOpenError(e: unknown): unknown {
+  const name = (e as { name?: unknown } | null)?.name;
+  if (name === 'PasswordException') return new PdfOpenError('password', e);
+  if (typeof name === 'string' && INVALID_PDF.has(name)) return new PdfOpenError('invalid', e);
+  return e;
+}
+
 export type ExtractOptions = {
   paperId: string;
   onProgress?(page: number, total: number): void;
@@ -80,8 +101,10 @@ export async function extractPdf(
 ): Promise<{ doc: ParsedDoc; images: { key: string; blob: Blob }[] }> {
   const pdfjs = await loadPdfjs();
   const task = pdfjs.getDocument({ data: new Uint8Array(bytes.slice(0)), fontExtraProperties: true, standardFontDataUrl });
-  const pdf = await task.promise;
   try {
+    const pdf = await task.promise.catch((e: unknown) => {
+      throw toOpenError(e);
+    });
     const proxies: PDFPageProxy[] = [];
     const pages: PdfPageText[] = [];
     for (let n = 1; n <= pdf.numPages; n++) {

@@ -1,12 +1,13 @@
 /// <reference lib="webworker" />
 import { createStore, set } from 'idb-keyval';
-import { createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching';
+import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching';
 import { NavigationRoute, registerRoute } from 'workbox-routing';
 
 declare const self: ServiceWorkerGlobalScope;
 
 const store = createStore('paperback', 'kv');
 
+cleanupOutdatedCaches();
 precacheAndRoute(self.__WB_MANIFEST);
 
 // SPA navigation fallback. API calls must always go to the network.
