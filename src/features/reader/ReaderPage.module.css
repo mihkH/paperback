@@ -1,14 +1,28 @@
 .page {
-  max-width: 720px;
+  max-width: var(--content-width);
   margin: 0 auto;
-  /* The player bar (Task 16) sets --player-height so it never covers the text. */
+  /* The player bar sets --player-height so it never covers the text. */
   padding-bottom: calc(var(--player-height, 0px) + var(--space-6));
 }
-.toolbar { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0; }
+
+/* Anything Contents, Continue or Back to current scrolls to lands below the floating bar, not under it. */
+.page [id] {
+  scroll-margin-top: calc(env(safe-area-inset-top) + var(--topbar-height) + var(--space-5));
+  scroll-margin-bottom: calc(var(--player-height, 0px) + var(--space-4));
+}
+
+/* Paragraphs sit on the plain ground: the lights behind the page fade while reading. */
+:global(body):has(.page)::before { opacity: 0.4; }
+
 .status {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-3);
+  max-width: var(--content-width);
+  margin: var(--space-7) auto 0;
+  color: var(--color-text-muted);
   font-family: var(--font-ui);
+  text-align: center;
 }
+.status p { margin: 0; }

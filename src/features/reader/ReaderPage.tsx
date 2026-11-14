@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { Button } from '../../components/ui/Button';
+import { useParams } from 'react-router-dom';
 import { Spinner } from '../../components/ui/Spinner';
+import { BackToLibrary, TopBar, topBarStyles } from '../../components/ui/TopBar';
+import { ContentsIcon } from '../../components/ui/icons';
 import { allBlocks, type Block } from '../../lib/parsing/model';
 import { MediaViewer } from '../viewer/MediaViewer';
 import { useLibraryStore } from '../library/libraryStore';
@@ -66,17 +67,22 @@ export function ReaderPage() {
 
   if (loading) {
     return (
-      <div className={styles.status}>
-        <Spinner />
-      </div>
+      <>
+        <TopBar leading={<BackToLibrary />} />
+        <div className={styles.status}>
+          <Spinner />
+        </div>
+      </>
     );
   }
   if (!paper) {
     return (
-      <div className={styles.status}>
-        <p>This paper isn&apos;t in your library any more.</p>
-        <Link to="/">Back to library</Link>
-      </div>
+      <>
+        <TopBar leading={<BackToLibrary />} />
+        <div className={styles.status}>
+          <p>This paper isn&apos;t in your library any more.</p>
+        </div>
+      </>
     );
   }
 
@@ -87,14 +93,22 @@ export function ReaderPage() {
 
   return (
     <div className={styles.page}>
+      <TopBar
+        leading={<BackToLibrary />}
+        title={paper.title}
+        trailing={
+          <button
+            type="button"
+            className={`${topBarStyles.action} ${topBarStyles.chip} ${topBarStyles.collapsible}`}
+            onClick={() => setContentsOpen(true)}
+          >
+            <ContentsIcon size={18} />
+            <span>Contents</span>
+          </button>
+        }
+      />
       <PaperHeader paper={paper} />
       <CompletenessBanner completeness={paper.completeness} />
-      <div className={styles.toolbar}>
-        <Button variant="primary" onClick={() => playAll(paper, resume?.blockId)}>
-          Play all
-        </Button>
-        <Button onClick={() => setContentsOpen(true)}>Contents</Button>
-      </div>
       {resume && !resumeDismissed && (
         <ResumePrompt
           section={resume.section}

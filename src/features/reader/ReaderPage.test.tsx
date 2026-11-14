@@ -103,7 +103,7 @@ describe('ReaderPage', () => {
     expect(
       await screen.findByText('Only the abstract was available. Upload the PDF to get the full paper.'),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Library|Upload|home/i })).toHaveAttribute('href', '/');
+    expect(within(screen.getByRole('note')).getByRole('link')).toHaveAttribute('href', '/');
   });
 
   it('shows the partial banner with a link home', async () => {
@@ -111,7 +111,7 @@ describe('ReaderPage', () => {
     expect(
       await screen.findByText('Parts of this paper may be missing. Upload the PDF for the complete text.'),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Library|Upload|home/i })).toHaveAttribute('href', '/');
+    expect(within(screen.getByRole('note')).getByRole('link')).toHaveAttribute('href', '/');
   });
 
   it('shows no completeness banner for a full paper', async () => {
@@ -123,7 +123,31 @@ describe('ReaderPage', () => {
   it('shows a message with a link back when the paper is missing', async () => {
     await renderReader(null, 'nope');
     expect(await screen.findByText("This paper isn't in your library any more.")).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /library/i })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'Library' })).toHaveAttribute('href', '/');
+  });
+
+  it('shows the Library back link while the paper is loading', async () => {
+    await renderReader();
+    // The first render is the loading state: the paper is still being read from storage.
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Library' })).toHaveAttribute('href', '/');
+    await screen.findByRole('heading', { level: 1 });
+  });
+
+  it('shows a Library back link and the paper title in the bar', async () => {
+    await renderReader();
+    await screen.findByRole('heading', { level: 1, name: 'A Fine Paper' });
+    const back = screen.getByRole('link', { name: 'Library' });
+    expect(back).toHaveAttribute('href', '/');
+    const bar = back.closest('header') as HTMLElement;
+    expect(within(bar).getByText('A Fine Paper')).toBeInTheDocument();
+    expect(within(bar).getByRole('button', { name: 'Contents' })).toBeInTheDocument();
+  });
+
+  it('has no separate Play all button', async () => {
+    await renderReader();
+    await screen.findByRole('heading', { level: 1 });
+    expect(screen.queryByRole('button', { name: 'Play all' })).not.toBeInTheDocument();
   });
 
   it('touches the library entry on open', async () => {
@@ -142,13 +166,13 @@ describe('ReaderPage', () => {
     expect(playBlock).toHaveBeenCalledWith(paper, 's1-b1');
   });
 
-  it('plays from a section heading and plays all', async () => {
+  it('plays from a section heading and plays the whole paper from the player', async () => {
     const paper = await renderReader();
     await screen.findByRole('heading', { level: 1 });
     const from = screen.getAllByRole('button', { name: 'Play from here' });
     await userEvent.click(from[2]); // Methods
     expect(playAll).toHaveBeenLastCalledWith(paper, 's2-b2');
-    await userEvent.click(screen.getByRole('button', { name: 'Play all' }));
+    await userEvent.click(within(screen.getByRole('region', { name: 'Player' })).getByRole('button', { name: 'Play' }));
     expect(playAll).toHaveBeenLastCalledWith(paper, undefined);
   });
 
@@ -162,11 +186,11 @@ describe('ReaderPage', () => {
     expect(screen.queryByText(/Continue from/)).not.toBeInTheDocument();
   });
 
-  it('Play all resumes from saved progress', async () => {
+  it('Play resumes from saved progress', async () => {
     useProgressStore.getState().set('p1', 's1-b1');
     const paper = await renderReader();
     await screen.findByText('Continue from Introduction ¶2');
-    await userEvent.click(screen.getByRole('button', { name: 'Play all' }));
+    await userEvent.click(within(screen.getByRole('region', { name: 'Player' })).getByRole('button', { name: 'Play' }));
     expect(playAll).toHaveBeenCalledWith(paper, 's1-b1');
   });
 
