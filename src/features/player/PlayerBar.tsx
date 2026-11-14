@@ -60,50 +60,52 @@ export function PlayerBar({ paper }: { paper: Paper }) {
   const canSwitch = error && (error.code === 'auth' || error.code === 'quota');
 
   return (
-    <div ref={ref} role="region" aria-label="Player" className={styles.bar}>
-      {error && (
-        <div className={styles.notice} role="alert">
-          <span>{error.message}</span>
-          {canSwitch && (
-            <button type="button" className={styles.link} onClick={() => act().switchToBrowserVoice()}>
-              Use browser voice
+    <div ref={ref} className={styles.dock}>
+      <div role="region" aria-label="Player" className={styles.bar}>
+        {error && (
+          <div className={styles.notice} role="alert">
+            <span>{error.message}</span>
+            {canSwitch && (
+              <button type="button" className={styles.link} onClick={() => act().switchToBrowserVoice()}>
+                Use browser voice
+              </button>
+            )}
+          </div>
+        )}
+        {showHint && (
+          <div className={styles.notice}>
+            <span>{HINT}</span>
+            <button
+              type="button"
+              className={styles.link}
+              onClick={() => useSettingsStore.getState().set({ browserHintDismissed: true })}
+            >
+              Dismiss
             </button>
-          )}
-        </div>
-      )}
-      {showHint && (
-        <div className={styles.notice}>
-          <span>{HINT}</span>
-          <button
-            type="button"
-            className={styles.link}
-            onClick={() => useSettingsStore.getState().set({ browserHintDismissed: true })}
-          >
-            Dismiss
+          </div>
+        )}
+        <div className={styles.controls}>
+          <button type="button" className={styles.play} aria-label={playing ? 'Pause' : 'Play'} onClick={onPlay}>
+            <svg {...icon}>{playing ? <path d="M6 5h4v14H6zM14 5h4v14h-4z" /> : <path d="M8 5v14l11-7z" />}</svg>
           </button>
+          <div className={styles.position}>
+            <span className={styles.where}>{position}</span>
+            <span className={styles.live} aria-live="polite">
+              {playing ? 'Playing' : mine && status === 'paused' ? 'Paused' : ''}
+            </span>
+          </div>
+          <IconButton aria-label="Previous paragraph" disabled={!mine} onClick={() => act().previous()}>
+            <svg {...icon}>
+              <path d="M6 6h2v12H6zM9.5 12 18 6v12z" />
+            </svg>
+          </IconButton>
+          <IconButton aria-label="Next paragraph" disabled={!mine} onClick={() => act().next()}>
+            <svg {...icon}>
+              <path d="M16 6h2v12h-2zM6 18V6l8.5 6z" />
+            </svg>
+          </IconButton>
+          <SpeedControl />
         </div>
-      )}
-      <div className={styles.position}>
-        <span>{position}</span>
-        <span className={styles.live} aria-live="polite">
-          {playing ? 'Playing' : mine && status === 'paused' ? 'Paused' : ''}
-        </span>
-      </div>
-      <div className={styles.controls}>
-        <IconButton aria-label="Previous paragraph" disabled={!mine} onClick={() => act().previous()}>
-          <svg {...icon}>
-            <path d="M6 6h2v12H6zM9.5 12 18 6v12z" />
-          </svg>
-        </IconButton>
-        <button type="button" className={styles.play} aria-label={playing ? 'Pause' : 'Play'} onClick={onPlay}>
-          <svg {...icon}>{playing ? <path d="M6 5h4v14H6zM14 5h4v14h-4z" /> : <path d="M8 5v14l11-7z" />}</svg>
-        </button>
-        <IconButton aria-label="Next paragraph" disabled={!mine} onClick={() => act().next()}>
-          <svg {...icon}>
-            <path d="M16 6h2v12h-2zM6 18V6l8.5 6z" />
-          </svg>
-        </IconButton>
-        <SpeedControl />
       </div>
     </div>
   );
