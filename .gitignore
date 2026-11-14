@@ -22,6 +22,11 @@ npm-debug.log*
 
 # Agent scratch space
 .superpowers
+.agents
+.aider-desk
+.claude
+.impeccable
+skills-lock.json
 
 # Editors and OS
 .vscode/*
