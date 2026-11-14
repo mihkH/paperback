@@ -15,8 +15,8 @@ export default defineConfig({
         name: 'Paperback',
         short_name: 'Paperback',
         description: 'Listen to scientific papers',
-        theme_color: '#2E7D5B',
-        background_color: '#fbfaf6',
+        theme_color: '#0b1612',
+        background_color: '#0b1612',
         display: 'standalone',
         start_url: '/',
         icons: [

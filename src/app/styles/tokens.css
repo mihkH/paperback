@@ -1,53 +1,148 @@
+/*
+ * Deep forest. Light values live on :root; dark values are repeated for the
+ * explicit [data-theme='dark'] override and for the OS preference.
+ * Orange (--color-accent*) is reserved for playback: Play, progress, the
+ * paragraph being read, and the focus ring.
+ */
 :root {
-  --color-primary: #2e7d5b;
-  --color-primary-strong: #1f5c42;
-  --color-accent: #f28c28;
-  --color-accent-strong: #b85c00;
-  --color-on-accent: #ffffff;
-  --color-bg: #fbfaf6;
+  color-scheme: light;
+
+  --color-bg: #eef3ef;
   --color-surface: #ffffff;
-  --color-text: #1d2521;
-  --color-text-muted: #55605a;
-  --color-border: #d6dbd7;
-  --color-highlight-bg: #fde8cc;
-  --radius: 12px;
+  --color-card: rgba(255, 255, 255, 0.62);
+  --color-chip: rgba(16, 52, 36, 0.07);
+  --color-chip-hover: rgba(16, 52, 36, 0.12);
+  --color-border: rgba(16, 36, 27, 0.13);
+  --color-glass: rgba(250, 252, 250, 0.62);
+  --color-glass-solid: rgba(250, 252, 250, 0.97);
+  --color-glass-edge: rgba(255, 255, 255, 0.85);
+  --color-scrim: rgba(10, 24, 18, 0.32);
+
+  --color-text: #10241b;
+  --color-text-muted: #4b5f55;
+  --color-primary: #1d7a52;
+  --color-primary-strong: #155c3d;
+  --color-primary-ink: #186a46;
+  --color-on-primary: #ffffff;
+  --color-accent: #ef7d1a;
+  --color-accent-strong: #a64e08;
+  --color-on-accent: #1d0e00;
+  --color-accent-glow: rgba(239, 125, 26, 0.32);
+  --color-highlight-bg: rgba(239, 125, 26, 0.13);
+  --color-highlight-edge: rgba(166, 78, 8, 0.38);
+  --color-danger: #c42b2f;
+  --color-on-danger: #ffffff;
+  --color-danger-ink: #a8231f;
+
+  --glow-1: rgba(77, 170, 120, 0.3);
+  --glow-2: rgba(240, 150, 70, 0.22);
+  --glow-strength: 1;
+
+  --shadow-float: 0 8px 24px rgba(16, 40, 28, 0.1), 0 1px 2px rgba(16, 40, 28, 0.08);
+  --shadow-card: 0 1px 2px rgba(16, 40, 28, 0.06);
+
+  --blur-glass: blur(20px) saturate(1.6);
+
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
-  --font-body: Georgia, 'Times New Roman', serif;
-  --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --space-7: 48px;
+
+  --font-body: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
+  --font-ui: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
   --tap-size: 44px;
+  --topbar-height: 56px;
+  --content-width: 720px;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
 }
 
 :root[data-theme='dark'] {
-  --color-primary: #3fa57a;
-  --color-primary-strong: #2e7d5b;
-  --color-accent: #f5a04a;
-  --color-accent-strong: #f5a04a;
-  --color-on-accent: #1a1a1a;
-  --color-bg: #121715;
-  --color-surface: #1b2220;
-  --color-text: #e8ece9;
-  --color-text-muted: #a3aea8;
-  --color-border: #34403b;
-  --color-highlight-bg: #4a3517;
+  color-scheme: dark;
+
+  --color-bg: #0b1612;
+  --color-surface: #12211b;
+  --color-card: rgba(255, 255, 255, 0.05);
+  --color-chip: rgba(255, 255, 255, 0.08);
+  --color-chip-hover: rgba(255, 255, 255, 0.13);
+  --color-border: rgba(255, 255, 255, 0.1);
+  --color-glass: rgba(20, 38, 31, 0.55);
+  --color-glass-solid: rgba(18, 33, 27, 0.97);
+  --color-glass-edge: rgba(255, 255, 255, 0.1);
+  --color-scrim: rgba(0, 0, 0, 0.55);
+
+  --color-text: #e8efe9;
+  --color-text-muted: #9bb0a4;
+  --color-primary: #3fbf86;
+  --color-primary-strong: #2f9c6b;
+  --color-primary-ink: #5fd49d;
+  --color-on-primary: #06140e;
+  --color-accent: #ff9a3d;
+  --color-accent-strong: #ffad66;
+  --color-on-accent: #1d0e00;
+  --color-accent-glow: rgba(255, 154, 61, 0.38);
+  --color-highlight-bg: rgba(255, 154, 61, 0.12);
+  --color-highlight-edge: rgba(255, 154, 61, 0.35);
+  --color-danger: #d9363b;
+  --color-on-danger: #ffffff;
+  --color-danger-ink: #ff9b93;
+
+  --glow-1: rgba(31, 122, 83, 0.5);
+  --glow-2: rgba(184, 90, 18, 0.32);
+
+  --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-card: none;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --color-primary: #3fa57a;
-    --color-primary-strong: #2e7d5b;
-    --color-accent: #f5a04a;
-    --color-accent-strong: #f5a04a;
-  --color-on-accent: #1a1a1a;
-    --color-bg: #121715;
-    --color-surface: #1b2220;
-    --color-text: #e8ece9;
-    --color-text-muted: #a3aea8;
-    --color-border: #34403b;
-    --color-highlight-bg: #4a3517;
+    color-scheme: dark;
+
+    --color-bg: #0b1612;
+    --color-surface: #12211b;
+    --color-card: rgba(255, 255, 255, 0.05);
+    --color-chip: rgba(255, 255, 255, 0.08);
+    --color-chip-hover: rgba(255, 255, 255, 0.13);
+    --color-border: rgba(255, 255, 255, 0.1);
+    --color-glass: rgba(20, 38, 31, 0.55);
+    --color-glass-solid: rgba(18, 33, 27, 0.97);
+    --color-glass-edge: rgba(255, 255, 255, 0.1);
+    --color-scrim: rgba(0, 0, 0, 0.55);
+
+    --color-text: #e8efe9;
+    --color-text-muted: #9bb0a4;
+    --color-primary: #3fbf86;
+    --color-primary-strong: #2f9c6b;
+    --color-primary-ink: #5fd49d;
+    --color-on-primary: #06140e;
+    --color-accent: #ff9a3d;
+    --color-accent-strong: #ffad66;
+    --color-on-accent: #1d0e00;
+    --color-accent-glow: rgba(255, 154, 61, 0.38);
+    --color-highlight-bg: rgba(255, 154, 61, 0.12);
+    --color-highlight-edge: rgba(255, 154, 61, 0.35);
+    --color-danger: #d9363b;
+    --color-on-danger: #ffffff;
+    --color-danger-ink: #ff9b93;
+
+    --glow-1: rgba(31, 122, 83, 0.5);
+    --glow-2: rgba(184, 90, 18, 0.32);
+
+    --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-card: none;
   }
 }
