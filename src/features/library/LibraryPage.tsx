@@ -94,7 +94,7 @@ export function LibraryPage() {
       onDragLeave={() => setDragging(false)}
       onDrop={onDrop}
     >
-      <h1 className={styles.srOnly}>Library</h1>
+      <h1 className={styles.title}>Library</h1>
       <AddPaperForm
         busy={busy}
         message={dropMessage}
