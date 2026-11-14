@@ -1,4 +1,31 @@
+# Dependencies
 node_modules
+
+# Build output
 dist
+dev-dist
+*.tsbuildinfo
+
+# Environment and secrets (vercel env pull writes .env.local)
+.env
+.env.*
+!.env.example
 *.local
+
+# Vercel CLI
+.vercel
+
+# Test and tooling output
+coverage
+*.log
+npm-debug.log*
+
+# Agent scratch space
+.superpowers
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea
 .DS_Store
+Thumbs.db
