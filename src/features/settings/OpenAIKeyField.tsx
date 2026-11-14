@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/ui/Button';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
-import { getEngine } from '../player/engineFactory';
-import { ERROR_MESSAGES, usePlayerStore } from '../player/playerStore';
+import { createOpenAIEngine } from '../../lib/speech/openaiEngine';
+import type { SpeechEngine } from '../../lib/speech/SpeechEngine';
+import { ERROR_MESSAGES } from '../player/playerStore';
 import { estimateCost, SAMPLE_PAPER_CHARS } from './costEstimate';
 import { useSettingsStore } from './settingsStore';
 import styles from './Settings.module.css';
@@ -17,9 +18,15 @@ export function OpenAIKeyField() {
   const [shown, setShown] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
-  const offTest = useRef<(() => void) | null>(null);
+  // The running voice test, if any; disposing it also detaches its listeners.
+  const testEngine = useRef<SpeechEngine | null>(null);
+  const endTest = () => {
+    const engine = testEngine.current;
+    testEngine.current = null; // first, so events fired while disposing are ignored
+    engine?.dispose();
+  };
 
-  useEffect(() => () => offTest.current?.(), []);
+  useEffect(() => endTest, []);
 
   const save = () => {
     const key = value.trim();
@@ -33,23 +40,32 @@ export function OpenAIKeyField() {
     setMessage('Key saved.');
   };
 
+  /**
+   * Always tests OpenAI with the entered (or saved) key, on a throwaway engine with its own
+   * <audio> element, so the reader's engine and player store are never touched.
+   */
   const testVoice = () => {
-    offTest.current?.();
+    endTest();
+    const apiKey = value.trim() || storedKey;
+    if (!apiKey) {
+      setMessage('Enter a key first.');
+      return;
+    }
     setMessage('Testing voice…');
-    // Stop reader playback first; both calls stay inside the click handler (user gesture).
-    usePlayerStore.getState().stop();
-    const engine = getEngine();
+    const engine = createOpenAIEngine({
+      apiKey,
+      voice: useSettingsStore.getState().openaiVoice,
+      audio: document.createElement('audio'),
+    });
+    testEngine.current = engine;
     const finish = (text: string) => {
-      offTest.current?.();
-      offTest.current = null;
+      if (testEngine.current !== engine) return;
+      endTest();
       setMessage(text);
     };
-    const offs = [
-      engine.on('error', (e) => finish(ERROR_MESSAGES[e.code])),
-      engine.on('end', () => finish('Voice test finished.')),
-    ];
-    offTest.current = () => offs.forEach((off) => off());
-    engine.play([TEST_ITEM], 0);
+    engine.on('error', (e) => finish(ERROR_MESSAGES[e.code]));
+    engine.on('end', () => finish('Voice test finished.'));
+    engine.play([TEST_ITEM], 0); // still inside the click handler (user gesture)
   };
 
   const confirmForget = () => {

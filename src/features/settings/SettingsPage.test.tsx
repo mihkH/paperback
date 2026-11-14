@@ -3,7 +3,11 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useTheme } from '../../app/useTheme';
 import { __setEngineForTests } from '../player/engineFactory';
+import { usePlayerStore } from '../player/playerStore';
+import { createOpenAIEngine } from '../../lib/speech/openaiEngine';
 import { createEmitter, SpeechError, type SpeechEngine } from '../../lib/speech/SpeechEngine';
+
+vi.mock('../../lib/speech/openaiEngine', () => ({ createOpenAIEngine: vi.fn() }));
 import { useAccessStore } from '../access/accessStore';
 import { SettingsPage } from './SettingsPage';
 import { useSettingsStore } from './settingsStore';
@@ -27,6 +31,7 @@ function fakeEngine() {
 beforeEach(() => {
   useSettingsStore.setState({ engine: 'browser', openaiKey: null, theme: 'system', rate: 1, readCaptions: false });
   useAccessStore.setState({ code: null });
+  usePlayerStore.setState({ status: 'idle', paperId: null, items: [], error: null });
 });
 
 afterEach(() => {
@@ -63,29 +68,73 @@ describe('SettingsPage', () => {
     expect(useSettingsStore.getState().engine).toBe('browser');
   });
 
-  it('shows the mapped message when the voice test fails', async () => {
-    const user = userEvent.setup();
-    const { engine, em } = fakeEngine();
-    useSettingsStore.getState().set({ openaiKey: 'sk-abc' });
-    __setEngineForTests(engine);
-    vi.mocked(engine.play).mockImplementation(() => em.emit('error', new SpeechError('auth')));
-    render(<SettingsPage />);
-    await user.click(screen.getByRole('button', { name: 'Test voice' }));
-    expect(engine.play).toHaveBeenCalledWith(
-      [{ blockId: 'test', sectionId: 'test', text: 'This is Paperback. Your voice is working.' }],
-      0,
-    );
-    expect(await screen.findByText('Your OpenAI key was rejected. Check it in Settings.')).toBeInTheDocument();
-  });
+  describe('Test voice', () => {
+    const TEST_ITEM = { blockId: 'test', sectionId: 'test', text: 'This is Paperback. Your voice is working.' };
+    let player: ReturnType<typeof fakeEngine>;
+    let tester: ReturnType<typeof fakeEngine>;
 
-  it('reports success when the voice test ends', async () => {
-    const user = userEvent.setup();
-    const { engine, em } = fakeEngine();
-    __setEngineForTests(engine);
-    vi.mocked(engine.play).mockImplementation(() => em.emit('end'));
-    render(<SettingsPage />);
-    await user.click(screen.getByRole('button', { name: 'Test voice' }));
-    expect(await screen.findByText('Voice test finished.')).toBeInTheDocument();
+    beforeEach(() => {
+      player = fakeEngine();
+      __setEngineForTests(player.engine);
+      tester = fakeEngine();
+      vi.mocked(createOpenAIEngine).mockReset().mockReturnValue(tester.engine);
+    });
+
+    const expectPlayerUntouched = () => {
+      expect(player.engine.play).not.toHaveBeenCalled();
+      expect(player.engine.stop).not.toHaveBeenCalled();
+      expect(usePlayerStore.getState().status).toBe('idle');
+    };
+
+    it('tests OpenAI with the entered key even while the browser voice is selected', async () => {
+      const user = userEvent.setup();
+      useSettingsStore.setState({ engine: 'browser', openaiKey: 'sk-saved', openaiVoice: 'nova' });
+      vi.mocked(tester.engine.play).mockImplementation(() => tester.em.emit('error', new SpeechError('auth')));
+      render(<SettingsPage />);
+      await user.type(screen.getByLabelText('OpenAI API key'), ' sk-typed ');
+      await user.click(screen.getByRole('button', { name: 'Test voice' }));
+      expect(createOpenAIEngine).toHaveBeenCalledTimes(1);
+      const opts = vi.mocked(createOpenAIEngine).mock.calls[0][0];
+      expect(opts).toMatchObject({ apiKey: 'sk-typed', voice: 'nova' });
+      expect(opts.audio).toBeInstanceOf(HTMLAudioElement);
+      expect(tester.engine.play).toHaveBeenCalledWith([TEST_ITEM], 0);
+      expect(await screen.findByText('Your OpenAI key was rejected. Check it in Settings.')).toBeInTheDocument();
+      expect(tester.engine.dispose).toHaveBeenCalled();
+      expectPlayerUntouched();
+    });
+
+    it('uses the saved key when nothing is entered, reports success and disposes', async () => {
+      const user = userEvent.setup();
+      useSettingsStore.setState({ engine: 'openai', openaiKey: 'sk-saved' });
+      vi.mocked(tester.engine.play).mockImplementation(() => {
+        tester.em.emit('statechange', 'playing');
+        tester.em.emit('end');
+      });
+      render(<SettingsPage />);
+      await user.click(screen.getByRole('button', { name: 'Test voice' }));
+      expect(vi.mocked(createOpenAIEngine).mock.calls[0][0].apiKey).toBe('sk-saved');
+      expect(await screen.findByText('Voice test finished.')).toBeInTheDocument();
+      expect(tester.engine.dispose).toHaveBeenCalled();
+      expectPlayerUntouched();
+    });
+
+    it('asks for a key when none is entered or saved', async () => {
+      const user = userEvent.setup();
+      render(<SettingsPage />);
+      await user.click(screen.getByRole('button', { name: 'Test voice' }));
+      expect(screen.getByText('Enter a key first.')).toBeInTheDocument();
+      expect(createOpenAIEngine).not.toHaveBeenCalled();
+    });
+
+    it('disposes the test engine on unmount', async () => {
+      const user = userEvent.setup();
+      useSettingsStore.setState({ openaiKey: 'sk-saved' });
+      const { unmount } = render(<SettingsPage />);
+      await user.click(screen.getByRole('button', { name: 'Test voice' }));
+      expect(tester.engine.dispose).not.toHaveBeenCalled();
+      unmount();
+      expect(tester.engine.dispose).toHaveBeenCalled();
+    });
   });
 
   it('applies the dark theme to the document', async () => {
