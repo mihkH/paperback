@@ -30,7 +30,7 @@ body::before {
   opacity: var(--glow-strength);
   background:
     radial-gradient(60vmax 50vmax at -10% -12%, var(--glow-1), transparent 62%),
-    radial-gradient(55vmax 45vmax at 112% 96%, var(--glow-2), transparent 60%);
+    radial-gradient(50vmax 42vmax at 96% 86%, var(--glow-2), transparent 64%);
   transition: opacity 400ms var(--ease-out);
 }
 

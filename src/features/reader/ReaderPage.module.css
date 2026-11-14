@@ -12,7 +12,7 @@
 }
 
 /* Paragraphs sit on the plain ground: the lights behind the page fade while reading. */
-:global(body):has(.page)::before { opacity: 0.4; }
+:global(body):has(.page)::before { opacity: 0.65; }
 
 .status {
   display: flex;
