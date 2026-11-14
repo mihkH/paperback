@@ -298,6 +298,90 @@ describe('playerStore', () => {
     expect(usePlayerStore.getState().index).toBe(2);
   });
 
+  it('pause and resume are explicit: resume while playing does not pause', () => {
+    usePlayerStore.getState().playAll(paper);
+    fake.emit('statechange', 'playing');
+    usePlayerStore.getState().resume();
+    expect(fake.raw.pause).not.toHaveBeenCalled();
+    usePlayerStore.getState().pause();
+    expect(fake.raw.pause).toHaveBeenCalledTimes(1);
+    fake.emit('statechange', 'paused');
+    usePlayerStore.getState().pause();
+    expect(fake.raw.pause).toHaveBeenCalledTimes(1);
+    usePlayerStore.getState().resume();
+    expect(fake.raw.resume).toHaveBeenCalledTimes(1);
+  });
+
+  it('resume after the article ended (lock-screen play) restarts from the top', () => {
+    usePlayerStore.getState().playAll(paper, 's1-b3');
+    const last = usePlayerStore.getState().items.length - 1;
+    fake.emit('itemstart', last);
+    fake.emit('statechange', 'idle');
+    fake.raw.play.mockClear();
+    usePlayerStore.getState().resume();
+    expect(fake.raw.play).toHaveBeenCalledWith(expect.any(Array), 0);
+  });
+
+  it('media session play and pause call resume and pause, not toggle', () => {
+    const handlers: Record<string, () => void> = {};
+    const fakeSession = {
+      playbackState: 'none',
+      metadata: null as unknown,
+      setActionHandler: (k: string, fn: () => void) => (handlers[k] = fn),
+    };
+    vi.stubGlobal('MediaMetadata', class { constructor(public init: unknown) { Object.assign(this, init as object); } });
+    Object.defineProperty(navigator, 'mediaSession', { value: fakeSession, configurable: true });
+    try {
+      usePlayerStore.getState().playAll(paper);
+      fake.emit('itemstart', 0);
+      fake.emit('statechange', 'playing');
+      handlers.play();
+      expect(fake.raw.pause).not.toHaveBeenCalled();
+      handlers.pause();
+      expect(fake.raw.pause).toHaveBeenCalledTimes(1);
+      fake.emit('statechange', 'paused');
+      handlers.pause();
+      expect(fake.raw.pause).toHaveBeenCalledTimes(1);
+      expect(fake.raw.resume).not.toHaveBeenCalled();
+      handlers.play();
+      expect(fake.raw.resume).toHaveBeenCalledTimes(1);
+    } finally {
+      delete (navigator as unknown as Record<string, unknown>).mediaSession;
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('removing the playing paper stops the player and leaves no progress entry', async () => {
+    vi.useRealTimers(); // IndexedDB needs real timers
+    usePlayerStore.getState().playAll(paper);
+    fake.emit('itemstart', 1);
+    await useLibraryStore.getState().remove('p1');
+    expect(fake.raw.stop).toHaveBeenCalled();
+    expect(usePlayerStore.getState().status).toBe('idle');
+    // A late event from the engine must not write progress for the deleted paper.
+    fake.emit('itemstart', 2);
+    expect(useProgressStore.getState().get('p1')).toBeUndefined();
+    expect(useLibraryStore.getState().entries).toEqual([]);
+  });
+
+  it('removing another paper leaves playback alone', async () => {
+    vi.useRealTimers();
+    useLibraryStore.getState().upsert({ ...entry, id: 'other' });
+    usePlayerStore.getState().playAll(paper);
+    await useLibraryStore.getState().remove('other');
+    expect(fake.raw.stop).not.toHaveBeenCalled();
+  });
+
+  it('Clear all stops the player', async () => {
+    vi.useRealTimers();
+    usePlayerStore.getState().playAll(paper);
+    fake.emit('itemstart', 1);
+    await useLibraryStore.getState().clear();
+    expect(fake.raw.stop).toHaveBeenCalled();
+    fake.emit('itemstart', 2);
+    expect(useProgressStore.getState().byPaper).toEqual({});
+  });
+
   it('settings changes while idle do not start playback', () => {
     const next = fakeEngine();
     __setEngineBuilderForTests(() => next.engine);

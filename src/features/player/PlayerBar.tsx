@@ -3,7 +3,7 @@ import { IconButton } from '../../components/ui/IconButton';
 import { allBlocks, type Paper } from '../../lib/parsing/model';
 import { useSettingsStore } from '../settings/settingsStore';
 import styles from './PlayerBar.module.css';
-import { usePlayerStore } from './playerStore';
+import { resumeBlockFor, usePlayerStore } from './playerStore';
 import { SpeedControl } from './SpeedControl';
 
 const HINT =
@@ -47,8 +47,14 @@ export function PlayerBar({ paper }: { paper: Paper }) {
     };
   }, []);
 
-  const active = playerPaperId === paper.id && items.length > 0;
-  const playing = status === 'playing' || status === 'loading';
+  const mine = playerPaperId === paper.id;
+  const active = mine && items.length > 0;
+  const playing = mine && (status === 'playing' || status === 'loading');
+  // Idle, or the player holds another paper: Play starts this paper from its resume point.
+  const onPlay = () => {
+    if (!mine || status === 'idle') act().playAll(paper, resumeBlockFor(paper));
+    else act().toggle();
+  };
   const position = active ? positionText(paper, currentBlockId) : 'Ready';
   const showHint = engine === 'browser' && status === 'playing' && !hintDismissed;
   const canSwitch = error && (error.code === 'auth' || error.code === 'quota');
@@ -80,24 +86,19 @@ export function PlayerBar({ paper }: { paper: Paper }) {
       <div className={styles.position}>
         <span>{position}</span>
         <span className={styles.live} aria-live="polite">
-          {playing ? 'Playing' : status === 'paused' ? 'Paused' : ''}
+          {playing ? 'Playing' : mine && status === 'paused' ? 'Paused' : ''}
         </span>
       </div>
       <div className={styles.controls}>
-        <IconButton aria-label="Previous paragraph" onClick={() => act().previous()}>
+        <IconButton aria-label="Previous paragraph" disabled={!mine} onClick={() => act().previous()}>
           <svg {...icon}>
             <path d="M6 6h2v12H6zM9.5 12 18 6v12z" />
           </svg>
         </IconButton>
-        <button
-          type="button"
-          className={styles.play}
-          aria-label={playing ? 'Pause' : 'Play'}
-          onClick={() => act().toggle()}
-        >
+        <button type="button" className={styles.play} aria-label={playing ? 'Pause' : 'Play'} onClick={onPlay}>
           <svg {...icon}>{playing ? <path d="M6 5h4v14H6zM14 5h4v14h-4z" /> : <path d="M8 5v14l11-7z" />}</svg>
         </button>
-        <IconButton aria-label="Next paragraph" onClick={() => act().next()}>
+        <IconButton aria-label="Next paragraph" disabled={!mine} onClick={() => act().next()}>
           <svg {...icon}>
             <path d="M16 6h2v12h-2zM6 18V6l8.5 6z" />
           </svg>

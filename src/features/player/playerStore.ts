@@ -3,7 +3,7 @@ import { allBlocks, paragraphCount, type Paper } from '../../lib/parsing/model';
 import { buildQueue, buildSingle, type SpeechItem } from '../../lib/parsing/speechText';
 import type { SpeechEngine, SpeechErrorCode } from '../../lib/speech/SpeechEngine';
 import { setMediaPlaybackState, setMediaSession } from '../../lib/speech/mediaSession';
-import { useLibraryStore } from '../library/libraryStore';
+import { onLibraryRemoval, useLibraryStore } from '../library/libraryStore';
 import { useProgressStore } from '../reader/progressStore';
 import { useSettingsStore } from '../settings/settingsStore';
 import { engineSettingsKey, getEngine, onEngineReplace } from './engineFactory';
@@ -34,6 +34,9 @@ type State = {
   playAll(paper: Paper, fromBlockId?: string): void;
   playBlock(paper: Paper, blockId: string): void;
   toggle(): void;
+  pause(): void;
+  /** Resumes when paused; when idle, starts the last paper again from its resume point. */
+  resume(): void;
   next(): void;
   previous(): void;
   stop(): void;
@@ -58,14 +61,15 @@ let resyncRef: (wasPlaying: boolean) => void = () => {};
 
 export const usePlayerStore = create<State>((set, get) => {
   const updateProgress = (paperId: string, blockId: string) => {
+    // Never write progress for a paper that isn't (or is no longer) in the library.
+    const entry = useLibraryStore.getState().entries.find((e) => e.id === paperId);
+    if (!entry) return;
     useProgressStore.getState().set(paperId, blockId);
     const paper = currentPaper;
     if (!paper || paper.id !== paperId) return;
     const paragraphs = allBlocks(paper).filter(({ block }) => block.kind === 'paragraph');
     const pos = paragraphs.findIndex(({ block }) => block.id === blockId);
     if (pos < 0) return; // figure caption: keep the previous percentage
-    const entry = useLibraryStore.getState().entries.find((e) => e.id === paperId);
-    if (!entry) return;
     const progressPct = Math.round((100 * (pos + 1)) / paragraphCount(paper));
     useLibraryStore.getState().upsert({ ...entry, progressPct });
   };
@@ -78,8 +82,8 @@ export const usePlayerStore = create<State>((set, get) => {
     setMediaSession(
       { title: paper.title, artist: paper.authors.join(', '), album: section?.heading },
       {
-        play: () => get().toggle(),
-        pause: () => get().toggle(),
+        play: () => get().resume(),
+        pause: () => get().pause(),
         previoustrack: () => get().previous(),
         nexttrack: () => get().next(),
       },
@@ -168,10 +172,22 @@ export const usePlayerStore = create<State>((set, get) => {
 
     toggle() {
       const { status } = get();
+      if (status === 'playing' || status === 'loading') get().pause();
+      else get().resume();
+    },
+
+    pause() {
+      const { status } = get();
       if (status === 'playing' || status === 'loading') attach().pause();
-      else if (status === 'paused') {
+    },
+
+    resume() {
+      const { status } = get();
+      if (status === 'paused') {
         set({ error: null });
         attach().resume();
+      } else if (status === 'idle' && currentPaper) {
+        get().playAll(currentPaper, resumeBlockFor(currentPaper));
       }
     },
 
@@ -209,6 +225,28 @@ export const usePlayerStore = create<State>((set, get) => {
       startPlayback(attach(), items, index);
     },
   };
+});
+
+/**
+ * Where Play should start this paper: its saved resume block, or the top (undefined)
+ * when the player just finished reading the whole article.
+ */
+export function resumeBlockFor(paper: Paper): string | undefined {
+  const { paperId, mode, status, items, index } = usePlayerStore.getState();
+  const finished =
+    paperId === paper.id && mode === 'all' && status === 'idle' && items.length > 0 && index === items.length - 1;
+  if (finished) return undefined;
+  return useProgressStore.getState().get(paper.id)?.blockId;
+}
+
+// Deleting the playing paper (or clearing the library) stops playback first, so nothing
+// keeps speaking it or writes progress for it afterwards.
+onLibraryRemoval((id) => {
+  const { paperId, stop } = usePlayerStore.getState();
+  if (paperId === null || (id !== null && id !== paperId)) return;
+  stop();
+  currentPaper = null;
+  usePlayerStore.setState({ paperId: null });
 });
 
 let switching = false;

@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Paper } from '../../lib/parsing/model';
+import { useProgressStore } from '../reader/progressStore';
 import { useSettingsStore } from '../settings/settingsStore';
 import { PlayerBar } from './PlayerBar';
 import { usePlayerStore } from './playerStore';
@@ -30,6 +31,7 @@ const paper: Paper = {
 
 const actions = () => ({
   toggle: vi.fn(),
+  playAll: vi.fn(),
   next: vi.fn(),
   previous: vi.fn(),
   switchToBrowserVoice: vi.fn(),
@@ -38,8 +40,10 @@ const actions = () => ({
 
 beforeEach(() => {
   useSettingsStore.setState({ engine: 'browser', rate: 1, browserHintDismissed: false });
+  useProgressStore.setState({ byPaper: {} });
   usePlayerStore.setState({
     paperId: 'p1',
+    mode: 'all',
     items: [],
     index: 0,
     status: 'idle',
@@ -132,6 +136,60 @@ describe('PlayerBar', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
     expect(useSettingsStore.getState().browserHintDismissed).toBe(true);
     expect(screen.queryByText(hint)).not.toBeInTheDocument();
+  });
+
+  it('idle: Play starts the paper from the resume block', async () => {
+    useProgressStore.setState({ byPaper: { p1: { blockId: 's1-b1', updatedAt: 'x' } } });
+    render(<PlayerBar paper={paper} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Play' }));
+    expect(usePlayerStore.getState().playAll).toHaveBeenCalledWith(paper, 's1-b1');
+    expect(usePlayerStore.getState().toggle).not.toHaveBeenCalled();
+  });
+
+  it('idle after the article finished: Play starts from the top', async () => {
+    useProgressStore.setState({ byPaper: { p1: { blockId: 's1-b2', updatedAt: 'x' } } });
+    usePlayerStore.setState({
+      mode: 'all',
+      status: 'idle',
+      index: 2,
+      currentBlockId: 's1-b2',
+      items: [
+        { blockId: 's1-b0', sectionId: 's1', text: 'One.' },
+        { blockId: 's1-b1', sectionId: 's1', text: 'Two.' },
+        { blockId: 's1-b2', sectionId: 's1', text: 'Three.' },
+      ],
+    });
+    render(<PlayerBar paper={paper} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Play' }));
+    expect(usePlayerStore.getState().playAll).toHaveBeenCalledWith(paper, undefined);
+  });
+
+  it('paused on this paper: Play resumes via toggle', async () => {
+    usePlayerStore.setState({
+      status: 'paused',
+      items: [{ blockId: 's1-b1', sectionId: 's1', text: 'Two.' }],
+      currentBlockId: 's1-b1',
+    });
+    render(<PlayerBar paper={paper} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Play' }));
+    expect(usePlayerStore.getState().toggle).toHaveBeenCalled();
+    expect(usePlayerStore.getState().playAll).not.toHaveBeenCalled();
+  });
+
+  it('another paper playing: shows Play, starts this paper, and disables previous and next', async () => {
+    useProgressStore.setState({ byPaper: { p1: { blockId: 's1-b2', updatedAt: 'x' } } });
+    usePlayerStore.setState({
+      paperId: 'other',
+      status: 'playing',
+      items: [{ blockId: 'x-b0', sectionId: 'x', text: 'Else.' }],
+      currentBlockId: 'x-b0',
+    });
+    render(<PlayerBar paper={paper} />);
+    expect(screen.getByRole('button', { name: 'Previous paragraph' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Next paragraph' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Play' }));
+    expect(usePlayerStore.getState().playAll).toHaveBeenCalledWith(paper, 's1-b2');
+    expect(usePlayerStore.getState().toggle).not.toHaveBeenCalled();
   });
 
   it('hides the hint for the openai engine', () => {

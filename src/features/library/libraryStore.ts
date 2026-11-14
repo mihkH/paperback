@@ -13,6 +13,23 @@ type State = {
   hydrate(): void;
 };
 
+const removalListeners = new Set<(id: string | null) => void>();
+
+/**
+ * Called synchronously when a paper is removed (`id`) or the library is cleared (`null`),
+ * before its progress is cleared. The player uses it to stop playback of a deleted paper.
+ */
+export function onLibraryRemoval(fn: (id: string | null) => void): () => void {
+  removalListeners.add(fn);
+  return () => {
+    removalListeners.delete(fn);
+  };
+}
+
+const notifyRemoval = (id: string | null) => {
+  for (const fn of [...removalListeners]) fn(id);
+};
+
 const sorted = (entries: LibraryEntry[]) =>
   [...entries].sort((a, b) => (a.lastOpenedAt < b.lastOpenedAt ? 1 : a.lastOpenedAt > b.lastOpenedAt ? -1 : 0));
 
@@ -26,11 +43,13 @@ export const useLibraryStore = create<State>((set, get) => {
     entries: sorted(readJSON<LibraryEntry[]>(KEYS.library, [])),
     upsert: (e) => commit([...get().entries.filter((x) => x.id !== e.id), e]),
     remove(id) {
+      notifyRemoval(id);
       commit(get().entries.filter((x) => x.id !== id));
       useProgressStore.getState().clear(id);
       return deletePaper(id);
     },
     clear() {
+      notifyRemoval(null);
       commit([]);
       useProgressStore.getState().clearAll();
       return clearAllPapers();

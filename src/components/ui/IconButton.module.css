@@ -11,4 +11,5 @@
   color: var(--color-text);
   cursor: pointer;
 }
-.icon:hover { background: var(--color-highlight-bg); }
+.icon:hover:not(:disabled) { background: var(--color-highlight-bg); }
+.icon:disabled { opacity: 0.4; cursor: default; }
