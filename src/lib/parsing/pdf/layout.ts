@@ -49,23 +49,76 @@ function makeLine(page: number, items: PdfTextItem[]): Omit<Line, 'stream' | 'co
   const dominant = items.reduce((a, b) => (b.str.length > a.str.length ? b : a));
   return {
     page,
-    text: text.replace(/\s+/g, ' ').trim(),
+    // Control characters are unmapped glyphs from the PDF's fonts: not text, and not speakable.
+    text: text.replace(/\p{Cc}/gu, '').replace(/\s+/g, ' ').trim(),
     x: Math.min(...items.map((i) => i.x)),
     xEnd: Math.max(...items.map((i) => i.x + i.w)),
-    y: items[0].y,
+    y: largest(items).y,
     top: Math.max(...items.map((i) => i.y + i.h)),
     fontSize: dominant.fontSize,
     bold: items.every((i) => i.bold),
   };
 }
 
-/** Items on the same baseline (±2), split where a horizontal gap is wider than 1.5em. */
+const LINE_NUMBER = /^\d{1,4}$/;
+const GUTTER = 0.2;
+const MIN_GUTTER_NUMBERS = 5;
+
+/**
+ * Line numbers printed in the side margin (common in preprints): bare numbers stacked in one
+ * column near the page edge that count upward down the page. They are not text, and left in
+ * place they would make every real line look indented.
+ */
+function lineNumberItems(page: PdfPageText): Set<PdfTextItem> {
+  const candidates = page.items.filter(
+    (i) =>
+      LINE_NUMBER.test(i.str.trim()) &&
+      (i.x + i.w < page.width * GUTTER || i.x > page.width * (1 - GUTTER)),
+  );
+  const out = new Set<PdfTextItem>();
+  // Numbers align on their left edge or (right-aligned) their right edge.
+  for (const edge of [(i: PdfTextItem) => i.x, (i: PdfTextItem) => i.x + i.w]) {
+    const groups = new Map<number, PdfTextItem[]>();
+    for (const it of candidates) {
+      const key = Math.round(edge(it) / 3);
+      groups.set(key, [...(groups.get(key) ?? []), it]);
+    }
+    for (const group of groups.values()) {
+      if (group.length < MIN_GUTTER_NUMBERS) continue;
+      const values = [...group].sort((a, b) => b.y - a.y).map((i) => Number(i.str.trim()));
+      let rising = 0;
+      for (let k = 1; k < values.length; k++) if (values[k] > values[k - 1]) rising++;
+      if (rising >= 0.8 * (values.length - 1)) group.forEach((i) => out.add(i));
+    }
+  }
+  return out;
+}
+
+const largest = (items: PdfTextItem[]) => items.reduce((a, b) => (b.fontSize > a.fontSize ? b : a));
+
+/**
+ * On the row's baseline (±2), or a smaller-font superscript/subscript raised or lowered by up to
+ * half the larger font size. Left on a row of its own, "1st" or "R²" would break the paragraph.
+ */
+function sameRow(row: PdfTextItem[], it: PdfTextItem): boolean {
+  const ref = largest(row);
+  const dy = Math.abs(ref.y - it.y);
+  if (dy <= BASELINE_TOLERANCE) return true;
+  const big = Math.max(ref.fontSize, it.fontSize);
+  const small = Math.min(ref.fontSize, it.fontSize);
+  return small <= 0.85 * big && dy <= 0.5 * big;
+}
+
+/** Items on the same row (see `sameRow`), split where a horizontal gap is wider than 1.5em. */
 function pageLines(page: PdfPageText): Omit<Line, 'stream' | 'colLeft'>[] {
-  const items = page.items.filter((i) => !isBlank(i)).sort((a, b) => b.y - a.y || a.x - b.x);
+  const lineNumbers = lineNumberItems(page);
+  const items = page.items
+    .filter((i) => !isBlank(i) && !lineNumbers.has(i))
+    .sort((a, b) => b.y - a.y || a.x - b.x);
   const rows: PdfTextItem[][] = [];
   for (const it of items) {
     const row = rows[rows.length - 1];
-    if (row && Math.abs(row[0].y - it.y) <= BASELINE_TOLERANCE) row.push(it);
+    if (row && sameRow(row, it)) row.push(it);
     else rows.push([it]);
   }
   const out: Omit<Line, 'stream' | 'colLeft'>[] = [];
@@ -97,8 +150,15 @@ function orderPage(lines: Omit<Line, 'stream' | 'colLeft'>[], width: number): Om
   const spans = (l: { x: number; xEnd: number }) => l.x < mid && l.xEnd > mid;
   const isRight = (l: { x: number }) => l.x > width * 0.45;
   const n = byY.length;
+  // Judge the columns by the lines that sit in one: a long full-width caption or title
+  // under a figure must not hide that the rest of the page is two columns.
+  const inColumn = byY.filter((l) => !spans(l));
+  const rightCount = inColumn.filter(isRight).length;
   const twoColumns =
-    n > 0 && byY.filter(isRight).length >= 0.3 * n && byY.filter(spans).length < 0.1 * n;
+    n > 0 &&
+    inColumn.length >= 0.5 * n &&
+    rightCount >= 0.3 * inColumn.length &&
+    inColumn.length - rightCount >= 0.3 * inColumn.length;
   if (!twoColumns) return n ? [byY] : [];
 
   const streams: Omit<Line, 'stream' | 'colLeft'>[][] = [];
@@ -139,8 +199,9 @@ function readingOrder(pages: PdfPageText[]): Line[] {
         seen.get(key)!.add(i);
       }
     });
-    // "Repeated" needs at least two pages, so a one-off line on a two-page paper survives.
-    const needed = Math.max(2, Math.ceil(pages.length * 0.5));
+    // "Repeated" needs at least two pages, so a one-off line on a two-page paper survives. Under
+    // half the pages, because odd and even pages often carry different running headers.
+    const needed = Math.max(2, Math.ceil(pages.length * 0.3));
     perPage.forEach((lines, i) => {
       perPage[i] = lines.filter((l) => !(inMargin(l, pages[i]) && seen.get(marginKey(l.text))!.size >= needed));
     });
@@ -158,14 +219,21 @@ function readingOrder(pages: PdfPageText[]): Line[] {
   return out;
 }
 
-function bodyFontSize(pages: PdfPageText[]): number {
+const REFERENCES_HEADING = /^((\d+|[IVX]+)\.?\s+)?(references|bibliography|literature cited|works cited)[:.]?$/i;
+
+/**
+ * The font size most of the text is set in, by character count. A reference list is left out:
+ * in a long review it is often longer than the body, and set smaller, and taking its size as the
+ * body size would make every body line look like a heading.
+ */
+function bodyFontSize(lines: Line[]): number {
+  const refsAt = lines.findIndex((l) => REFERENCES_HEADING.test(l.text));
+  const counted = refsAt > 0 ? lines.slice(0, refsAt) : lines;
   const counts = new Map<number, number>();
-  for (const p of pages)
-    for (const it of p.items) {
-      if (isBlank(it)) continue;
-      const size = Math.round(it.fontSize * 10) / 10;
-      counts.set(size, (counts.get(size) ?? 0) + 1);
-    }
+  for (const l of counted) {
+    const size = Math.round(l.fontSize * 10) / 10;
+    counts.set(size, (counts.get(size) ?? 0) + l.text.length);
+  }
   let best = 0;
   let bestCount = 0;
   for (const [size, count] of counts) if (count > bestCount) [best, bestCount] = [size, count];
@@ -246,6 +314,32 @@ function bbox(lines: Line[]) {
   };
 }
 
+const isCaption = (p: ParaDraft) => CAPTION.test(p[0].text);
+const SENTENCE_END = /[.!?:]["'”’)\]]?$/;
+
+/**
+ * A figure or table placed mid-paragraph (often at the top of the next page) cuts the paragraph
+ * in two. When the text before the caption(s) stops mid-sentence and the text after them goes on
+ * in lowercase, the halves are one paragraph: join them and let the caption(s) follow it.
+ */
+function rejoinAcrossCaptions(paras: ParaDraft[]): ParaDraft[] {
+  const out: ParaDraft[] = [];
+  for (const p of paras) {
+    let k = out.length - 1;
+    while (k >= 0 && isCaption(out[k])) k--;
+    const before = out[k];
+    const interrupted =
+      !isCaption(p) &&
+      k >= 0 &&
+      k < out.length - 1 &&
+      !SENTENCE_END.test(before[before.length - 1].text) &&
+      /^\p{Ll}/u.test(p[0].text);
+    if (interrupted) before.push(...p);
+    else out.push(p);
+  }
+  return out;
+}
+
 export function layoutToDocument(pages: PdfPageText[]): {
   title: string;
   authors: string[];
@@ -253,7 +347,7 @@ export function layoutToDocument(pages: PdfPageText[]): {
   captions: CaptionHit[];
 } {
   const lines = readingOrder(pages);
-  const body = bodyFontSize(pages);
+  const body = bodyFontSize(lines);
   const charWidth = median(
     pages.flatMap((p) => p.items.filter((i) => !isBlank(i)).map((i) => i.w / i.str.length)),
   );
@@ -309,7 +403,10 @@ export function layoutToDocument(pages: PdfPageText[]): {
       !prev ||
       CAPTION.test(line.text) ||
       (prev.stream === line.stream && prev.y - line.y > 1.5 * spacing) ||
-      line.x - line.colLeft > 1.5 * charWidth;
+      // A first-line indent: further right than the line above it (or, at the top of a column,
+      // than the column's edge). Not the stream's edge alone, or an indented block such as an
+      // abstract would start a paragraph on every line.
+      line.x - (prev.stream === line.stream ? prev.x : line.colLeft) > 1.5 * charWidth;
     if (startsNew) {
       para = [];
       (current ? current.paras : preface).push(para);
@@ -324,7 +421,7 @@ export function layoutToDocument(pages: PdfPageText[]): {
   let index = 0;
   const build = (d: SectionDraft): Section => {
     const i = index++;
-    const blocks = d.paras.map((p, j): Block => {
+    const blocks = rejoinAcrossCaptions(d.paras).map((p, j): Block => {
       const id = `s${i}-b${j}`;
       const text = joinLines(p);
       const cap = CAPTION.exec(text);

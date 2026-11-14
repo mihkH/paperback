@@ -86,6 +86,116 @@ describe('layoutToDocument', () => {
     expect(text.indexOf('a6')).toBeLessThan(text.indexOf('omega right one'));
   });
 
+  it('keeps two columns apart on a page with a long full-width figure caption', () => {
+    // 6 caption lines out of 18 (a third) span the gutter; the columns are still columns.
+    const left = ['alpha left one', 'alpha left two', 'alpha left three', 'alpha left four', 'alpha left five', 'alpha left six'];
+    const right = ['omega right one', 'omega right two', 'omega right three', 'omega right four', 'omega right five', 'omega right six'];
+    const caption = Array.from({ length: 6 }, (_, i) => (i ? 'caption continues across the whole width' : 'Fig. 1. A caption that runs across the whole width'));
+    const doc = layoutToDocument([
+      page(1, [
+        ...right.map((t, i) => item(t, 330, 700 - i * 12)),
+        ...left.map((t, i) => item(t, 72, 700 - i * 12)),
+        ...caption.map((t, i) => item(t, 72, 300 - i * 12, { size: 20 })),
+      ]),
+    ]);
+    const text = allText(doc.sections);
+    expect(text).toContain('alpha left one alpha left two alpha left three alpha left four alpha left five alpha left six');
+    expect(text).toContain('omega right one omega right two omega right three omega right four omega right five omega right six');
+  });
+
+  it('does not mistake body text for headings when a long small-print reference list follows', () => {
+    const body = ['Sleep is shaped by ecological processes over evolutionary', 'timescales and occurs throughout the animal kingdom, in', 'organisms ranging from jellyfish to sharks and monkeys.'];
+    const refs = Array.from({ length: 40 }, (_, i) => `Author ${i}, A. (2020). A long reference title in small print number ${i}`);
+    const doc = layoutToDocument([
+      page(1, [item('1 Introduction', 72, 720), ...lines(body, 700)]),
+      page(2, [item('References', 72, 720), ...refs.map((t, i) => item(t, 72, 700 - i * 8, { size: 7 }))]),
+    ]);
+    const intro = flatSections(doc.sections).find((s) => s.heading === '1 Introduction')!;
+    expect(intro.blocks.map((b) => (b.kind === 'paragraph' ? b.text : ''))).toEqual([body.join(' ')]);
+  });
+
+  it('keeps an abstract set as an indented block as one paragraph', () => {
+    const abs = ['Sleep is ubiquitous in the animal kingdom and yet displays', 'considerable variation in its extent and form in the wild,', 'so ecological factors likely play a strong role in it.'];
+    const doc = layoutToDocument([
+      page(1, [item('A Title Of The Review Article', 57, 740, { size: 20 }), item('Abstract', 81, 712), ...lines(abs, 700, {}, 81)]),
+    ]);
+    const paras = flatSections(doc.sections).flatMap((s) => s.blocks).map((b) => (b.kind === 'paragraph' ? b.text : ''));
+    expect(paras).toEqual([abs.join(' ')]);
+  });
+
+  it('drops alternating odd/even running headers', () => {
+    // Eleven pages: the journal name on even pages, the article title on odd pages after the first.
+    const pages = Array.from({ length: 11 }, (_, i) =>
+      page(i + 1, [
+        ...(i === 0 ? [] : [item(i % 2 ? 'Journal Of Sleep' : 'The ecology of sleep', 72, 760)]),
+        ...lines([BODY, BODY], 700),
+      ]),
+    );
+    const text = allText(layoutToDocument(pages).sections);
+    expect(text).not.toContain('Journal Of Sleep');
+    expect(text).not.toContain('The ecology of sleep');
+  });
+
+  it('keeps superscripts and subscripts on their line', () => {
+    const doc = layoutToDocument([
+      page(1, [
+        item('Sleep was recorded from the 1', 72, 700, { size: 12 }),
+        item('st', 246, 704, { size: 8 }),
+        item(' day onwards in all lizards,', 254, 700, { size: 12 }),
+        item('and model fit was weak (R', 72, 680, { size: 12 }),
+        item('2', 222, 677, { size: 8 }),
+        item(' = 0.09) for every model.', 226, 680, { size: 12 }),
+      ]),
+    ]);
+    const paras = flatSections(doc.sections).flatMap((s) => s.blocks).map((b) => (b.kind === 'paragraph' ? b.text : ''));
+    expect(paras).toEqual(['Sleep was recorded from the 1st day onwards in all lizards, and model fit was weak (R2 = 0.09) for every model.']);
+  });
+
+  it('rejoins a paragraph that a figure caption interrupts mid-sentence', () => {
+    // Page 1 ends mid-sentence; page 2 opens with a figure caption, then the sentence goes on.
+    const doc = layoutToDocument([
+      page(1, lines(['Sleep sites of chameleons tend to be located on', 'unstable perches, either on narrow'], 120)),
+      page(2, [
+        ...lines(['Fig. 2. Taxonomic patterns across reptile families.'], 700),
+        ...lines(['plants or thin perches on trees, which', 'may serve as an early warning system.'], 650),
+      ]),
+    ]);
+    const blocks = flatSections(doc.sections).flatMap((s) => s.blocks);
+    expect(blocks.map((b) => b.kind)).toEqual(['paragraph', 'figure']);
+    expect(blocks[0].kind === 'paragraph' && blocks[0].text).toBe(
+      'Sleep sites of chameleons tend to be located on unstable perches, either on narrow plants or thin perches on trees, which may serve as an early warning system.',
+    );
+  });
+
+  it('does not join across a caption when the paragraph before it is finished', () => {
+    const doc = layoutToDocument([
+      page(1, lines(['The first paragraph runs over', 'two lines and ends here.'], 120)),
+      page(2, [...lines(['Fig. 2. A caption.'], 700), ...lines(['but this one starts lowercase', 'and is its own paragraph.'], 650)]),
+    ]);
+    const blocks = flatSections(doc.sections).flatMap((s) => s.blocks);
+    expect(blocks.map((b) => b.kind)).toEqual(['paragraph', 'figure', 'paragraph']);
+  });
+
+  it('drops margin line numbers and keeps each paragraph whole', () => {
+    // A preprint with numbered lines in the left margin: the numbers are not text and not indents.
+    const body = [
+      'Sleep occurs across the animal kingdom and is essential for',
+      'physiological processes, performance, and survival of the',
+      'animals that were studied in the wild over several years.',
+      'Urbanization presents a challenging environment for sleeping',
+      'animals, and also provides a test of the variation in sleep.',
+    ];
+    const ys = [700, 680, 660, 620, 600];
+    const doc = layoutToDocument([
+      page(1, [
+        ...body.map((t, i) => item(t, 72, ys[i], { size: 12 })),
+        ...[20, 21, 22, 23, 24, 25].map((n, i) => item(String(n), 42, 700 - i * 20, { size: 11 })),
+      ]),
+    ]);
+    const paras = flatSections(doc.sections).flatMap((s) => s.blocks).map((b) => (b.kind === 'paragraph' ? b.text : ''));
+    expect(paras).toEqual([body.slice(0, 3).join(' '), body.slice(3).join(' ')]);
+  });
+
   it('joins a hyphenated word split across lines', () => {
     const doc = layoutToDocument([page(1, lines(['Many cellular signal-', 'ing pathways are active.'], 700))]);
     expect(allText(doc.sections)).toBe('Many cellular signaling pathways are active.');
