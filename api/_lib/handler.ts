@@ -36,35 +36,28 @@ function typeAllowed(contentType: string | null): boolean {
   return t === 'text/html' || t === 'application/xhtml+xml' || t === 'application/pdf' || t.startsWith('image/');
 }
 
-// The body is buffered (max 30 MB) so an oversized stream can still become a clean 413 JSON error.
-async function readCapped(res: Response): Promise<Uint8Array<ArrayBuffer>> {
+/**
+ * Streams the upstream body (Vercel caps buffered function responses at ~4.5 MB) through a
+ * byte counter. An oversized declared Content-Length is still a clean 413 before streaming;
+ * a stream that passes 30 MB mid-way is errored, which also cancels the upstream body.
+ */
+async function cappedBody(res: Response): Promise<ReadableStream<Uint8Array> | null> {
   const declared = Number(res.headers.get('Content-Length'));
   if (Number.isFinite(declared) && declared > MAX_BYTES) {
     await res.body?.cancel();
     throw new ApiError('too_large');
   }
-  const chunks: Uint8Array[] = [];
+  if (!res.body) return null;
   let total = 0;
-  if (res.body) {
-    const reader = res.body.getReader();
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      total += value.byteLength;
-      if (total > MAX_BYTES) {
-        await reader.cancel();
-        throw new ApiError('too_large');
-      }
-      chunks.push(value);
-    }
-  }
-  const out = new Uint8Array(total);
-  let off = 0;
-  for (const c of chunks) {
-    out.set(c, off);
-    off += c.byteLength;
-  }
-  return out;
+  return res.body.pipeThrough(
+    new TransformStream<Uint8Array, Uint8Array>({
+      transform(chunk, controller) {
+        total += chunk.byteLength;
+        if (total > MAX_BYTES) controller.error(new ApiError('too_large'));
+        else controller.enqueue(chunk);
+      },
+    }),
+  );
 }
 
 export async function handleFetch(req: Request, deps: Partial<Deps> = {}): Promise<Response> {
@@ -114,8 +107,8 @@ export async function handleFetch(req: Request, deps: Partial<Deps> = {}): Promi
       await res.body?.cancel();
       throw new ApiError('unsupported_type');
     }
-    const bytes = await readCapped(res);
-    return new Response(bytes, {
+    const body = await cappedBody(res);
+    return new Response(body, {
       status: 200,
       headers: {
         'Content-Type': contentType as string,

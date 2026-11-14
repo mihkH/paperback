@@ -90,19 +90,33 @@ describe('/api/fetch', () => {
     expect((await handler(req('http://a.test/', 'good'), { fetch: mk('Application/XHTML+xml; charset=utf-8'), lookup, env })).status).toBe(200);
   });
 
-  it('413 for a 31 MB stream', async () => {
-    const chunk = new Uint8Array(1024 * 1024);
-    let n = 0;
+  it('streams the body through instead of buffering it', async () => {
+    let pulls = 0;
     const body = new ReadableStream<Uint8Array>({
       pull(c) {
-        if (n++ < 31) c.enqueue(chunk);
+        pulls++;
+        if (pulls <= 3) c.enqueue(new Uint8Array([pulls]));
         else c.close();
       },
     });
     const f = vi.fn(async () => new Response(body, { headers: { 'Content-Type': 'application/pdf' } }));
     const res = await handler(req('http://a.test/', 'good'), { fetch: f, lookup, env });
-    expect(res.status).toBe(413);
-    expect(await res.json()).toEqual({ error: 'too_large' });
+    expect(res.status).toBe(200);
+    // Returned before the upstream body was drained.
+    expect(pulls).toBeLessThan(4);
+    expect(new Uint8Array(await res.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
+  });
+
+  it('a stream without Content-Length that passes 30 MB errors mid-stream and cancels upstream', async () => {
+    const chunk = new Uint8Array(1024 * 1024);
+    const cancel = vi.fn();
+    // Endless upstream: only the 30 MB cap ends it.
+    const body = new ReadableStream<Uint8Array>({ pull: (c) => c.enqueue(chunk), cancel });
+    const f = vi.fn(async () => new Response(body, { headers: { 'Content-Type': 'application/pdf' } }));
+    const res = await handler(req('http://a.test/', 'good'), { fetch: f, lookup, env });
+    expect(res.status).toBe(200); // headers are already sent once streaming starts
+    await expect(res.arrayBuffer()).rejects.toThrow();
+    await vi.waitFor(() => expect(cancel).toHaveBeenCalled());
   });
 
   it('413 early on an oversized Content-Length', async () => {

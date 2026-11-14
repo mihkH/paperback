@@ -32,7 +32,12 @@ const CODES: readonly FetchErrorCode[] = [
   'network',
 ];
 
-const STATUS_FALLBACK: Record<number, FetchErrorCode> = { 401: 'unauthorized', 429: 'rate_limited', 504: 'timeout' };
+const STATUS_FALLBACK: Record<number, FetchErrorCode> = {
+  401: 'unauthorized',
+  413: 'too_large',
+  429: 'rate_limited',
+  504: 'timeout',
+};
 
 async function toError(res: Response): Promise<FetchError> {
   let code: FetchErrorCode | undefined;

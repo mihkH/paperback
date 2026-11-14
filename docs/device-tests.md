@@ -56,6 +56,7 @@ Apply the spec 8.13 fallback: in `openaiEngine`, join the next N items (4000 cha
 | 36 | Desktop Chrome | Import a link and upload a PDF | Both import | | |
 | 37 | Desktop Chrome | Play a paper | Plays paragraph by paragraph, highlights follow | | |
 | 38 | Desktop Chrome | Open the figure / table viewer | Opens, zooms and closes | | |
+| 39 | Vercel preview, any browser | Import a >5 MB PDF link | Streams through `/api/fetch` (over Vercel's ~4.5 MB buffered limit) and imports | | |
 
 ## Outcome
 

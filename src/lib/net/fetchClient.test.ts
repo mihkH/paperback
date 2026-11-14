@@ -44,7 +44,15 @@ describe('fetchViaProxy', () => {
   });
 
   it('falls back on status when body is not JSON', async () => {
-    const cases: [number, string][] = [[401, 'unauthorized'], [429, 'rate_limited'], [504, 'timeout'], [500, 'network']];
+    const cases: [number, string][] = [
+      [401, 'unauthorized'],
+      [413, 'too_large'],
+      [429, 'rate_limited'],
+      [504, 'timeout'],
+      [500, 'network'],
+      [502, 'network'],
+      [503, 'network'],
+    ];
     for (const [status, code] of cases) {
       vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('oops', { status })));
       await expect(fetchViaProxy('https://a.example/', 'c')).rejects.toMatchObject({ code });
