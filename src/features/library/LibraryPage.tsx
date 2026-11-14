@@ -39,6 +39,7 @@ export function LibraryPage() {
       setDropMessage(null);
       const paper = await (force === undefined ? run(input) : run(input, force));
       if (paper) navigate(`/read/${paper.id}`);
+      return paper;
     },
     [run, navigate],
   );

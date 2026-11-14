@@ -18,17 +18,33 @@ describe('useSharedImport', () => {
     expect(window.location.search).toBe('');
   });
 
-  it('imports a shared file from storage and deletes it', async () => {
+  it('imports a shared file from storage and deletes it once the import returns a paper', async () => {
     await set('pending-share', new Blob(['%PDF-1.4'], { type: 'application/pdf' }), store);
     window.history.replaceState(null, '', '/?shared=file');
-    const run = vi.fn().mockResolvedValue(null);
+    let resolve: (v: unknown) => void = () => {};
+    const run = vi.fn(() => new Promise((r) => (resolve = r)));
     renderHook(() => useSharedImport(run));
     await waitFor(() => expect(run).toHaveBeenCalledTimes(1));
-    const arg = run.mock.calls[0][0] as { file: File };
+    const arg = (run.mock.calls[0] as unknown[])[0] as { file: File };
     expect(arg.file).toBeInstanceOf(Blob);
     expect(arg.file.type).toBe('application/pdf');
-    expect(await get('pending-share', store)).toBeUndefined();
     expect(window.location.search).toBe('');
+    // Still there while the import runs.
+    expect(await get('pending-share', store)).toBeDefined();
+    resolve({ id: 'p1' });
+    await waitFor(async () => expect(await get('pending-share', store)).toBeUndefined());
+  });
+
+  it('keeps the shared file when the import fails or returns no paper', async () => {
+    for (const run of [vi.fn().mockResolvedValue(null), vi.fn().mockRejectedValue(new Error('boom'))]) {
+      await set('pending-share', new Blob(['%PDF-1.4'], { type: 'application/pdf' }), store);
+      window.history.replaceState(null, '', '/?shared=file');
+      const { unmount } = renderHook(() => useSharedImport(run));
+      await waitFor(() => expect(run).toHaveBeenCalledTimes(1));
+      await new Promise((r) => setTimeout(r, 20));
+      expect(await get('pending-share', store)).toBeDefined();
+      unmount();
+    }
   });
 
   it('does nothing without a shared param', async () => {
