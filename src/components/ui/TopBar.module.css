@@ -1,0 +1,92 @@
+/* Sticky, so content scrolls underneath the glass. Inside a padded <main> the bar cancels that page gutter. */
+.wrap {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  margin-inline: calc(-1 * var(--page-gutter, 0px));
+  padding: calc(env(safe-area-inset-top) + var(--space-2)) var(--space-2) var(--space-2);
+  font-family: var(--font-ui);
+  pointer-events: none;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: var(--content-width);
+  height: var(--topbar-height);
+  margin: 0 auto;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-glass-edge);
+  border-radius: var(--radius-lg);
+  background: var(--color-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  backdrop-filter: var(--blur-glass);
+  box-shadow: var(--shadow-float);
+  color: var(--color-text);
+  pointer-events: auto;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .bar { background: var(--color-glass-solid); }
+}
+
+.leading,
+.trailing { display: flex; flex: none; align-items: center; gap: var(--space-1); }
+
+.title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 550;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.spacer { flex: 1; }
+
+/* Links and buttons that live in the bar: a quiet chip with an icon and a word. */
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap-size);
+  min-width: var(--tap-size);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 550;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 140ms var(--ease-out), background-color 150ms ease;
+}
+.action:hover { background: var(--color-chip); }
+.action:active { transform: scale(0.97); background: var(--color-chip-hover); }
+.action svg { flex: none; }
+
+.chip { background: var(--color-chip); }
+
+.back { padding-left: 6px; color: var(--color-primary-ink); }
+
+.brand {
+  composes: action;
+  gap: 10px;
+  padding-left: 6px;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.brand:hover { background: transparent; }
+
+/* Very narrow phones: keep the icon and the accessible name, drop the visible word. */
+@media (max-width: 359px) {
+  .collapsible span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .collapsible { padding: 0 var(--space-2); }
+}
