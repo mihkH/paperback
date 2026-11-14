@@ -3,13 +3,17 @@
   display: block;
   width: 100%;
   min-height: var(--tap-size);
-  padding: 0 var(--space-3);
+  padding: 10px var(--space-3);
   border: 0;
   border-radius: var(--radius);
   background: transparent;
   color: var(--color-text);
   font: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.35;
   text-align: left;
   cursor: pointer;
+  transition: transform 140ms var(--ease-out), background-color 150ms ease;
 }
-.item:hover { background: var(--color-highlight-bg); }
+.item:hover { background: var(--color-chip); }
+.item:active { transform: scale(0.985); background: var(--color-chip-hover); }
