@@ -10,6 +10,8 @@
   background: transparent;
   color: var(--color-text);
   cursor: pointer;
+  transition: transform 140ms var(--ease-out), background-color 150ms ease;
 }
-.icon:hover:not(:disabled) { background: var(--color-highlight-bg); }
-.icon:disabled { opacity: 0.4; cursor: default; }
+.icon:hover:not(:disabled) { background: var(--color-chip); }
+.icon:active:not(:disabled) { transform: scale(0.94); background: var(--color-chip-hover); }
+.icon:disabled { opacity: 0.35; cursor: default; }

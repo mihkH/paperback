@@ -1,14 +1,28 @@
 .toast {
   position: fixed;
   left: 50%;
-  bottom: max(var(--space-5), env(safe-area-inset-bottom));
+  bottom: calc(var(--player-height, 0px) + max(var(--space-5), env(safe-area-inset-bottom)));
   z-index: 110;
   max-width: calc(100% - 2 * var(--space-4));
   transform: translateX(-50%);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius);
-  background: var(--color-text);
-  color: var(--color-bg);
+  padding: var(--space-3) var(--space-5);
+  border: 1px solid var(--color-glass-edge);
+  border-radius: var(--radius-pill);
+  background: var(--color-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  backdrop-filter: var(--blur-glass);
+  box-shadow: var(--shadow-float);
+  color: var(--color-text);
   font-family: var(--font-ui);
+  font-size: 0.9375rem;
+  font-weight: 550;
   pointer-events: none;
+  animation: enter 400ms var(--ease-out);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .toast { background: var(--color-glass-solid); }
+}
+@keyframes enter { from { opacity: 0; transform: translate(-50%, 12px); } }
+@media (prefers-reduced-motion: reduce) {
+  .toast { animation: none; }
 }
