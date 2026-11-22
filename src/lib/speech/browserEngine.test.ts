@@ -68,6 +68,26 @@ describe('createBrowserEngine', () => {
     expect(spoken[1].rate).toBe(1.75);
   });
 
+  it('waits for the voice list before the first sentence so the chosen voice is used', () => {
+    const { synth, raw, spoken } = makeSynth();
+    const listeners: (() => void)[] = [];
+    Object.assign(raw, {
+      addEventListener: vi.fn((_: string, fn: () => void) => listeners.push(fn)),
+      removeEventListener: vi.fn(),
+    });
+    const emma = { name: 'Emma', lang: 'en-US' } as SpeechSynthesisVoice;
+    const engine = createBrowserEngine({ synth, voiceName: 'Emma' });
+
+    engine.play([item(0, 'Hello there.')], 0);
+    expect(raw.speak).not.toHaveBeenCalled();
+
+    raw.getVoices.mockReturnValue([emma]);
+    listeners.forEach((fn) => fn());
+    expect(spoken).toHaveLength(1);
+    expect(spoken[0].voice).toBe(emma);
+    expect(spoken[0].lang).toBe('en-US');
+  });
+
   it('emits unsupported when speechSynthesis is missing', () => {
     vi.stubGlobal('speechSynthesis', undefined);
     const engine = createBrowserEngine();

@@ -23,6 +23,7 @@ export function createBrowserEngine(opts: { synth?: SpeechSynthesis; voiceName?:
   let rate = 1;
   let announced = -1; // last item that fired itemstart
   let disposed = false;
+  let voicesReady = false; // voice list checked (or waited for) once
   let gen = 0; // bumped on cancel so stale onend/onerror callbacks are ignored
 
   const setState = (s: SpeechState) => {
@@ -58,6 +59,21 @@ export function createBrowserEngine(opts: { synth?: SpeechSynthesis; voiceName?:
       return;
     }
     const myGen = gen;
+    // A fresh page has an empty voice list until `voiceschanged`; speaking now would use the
+    // system default voice (often not English) for the first sentence. Wait for it once.
+    if (opts.voiceName && !voicesReady && synth.getVoices().length === 0) {
+      voicesReady = true;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const go = () => {
+        synth.removeEventListener?.('voiceschanged', go);
+        clearTimeout(timer);
+        if (myGen === gen && wantPlaying) speakCurrent();
+      };
+      timer = setTimeout(go, 2000);
+      synth.addEventListener?.('voiceschanged', go);
+      return;
+    }
+    voicesReady = true;
     const u = new SpeechSynthesisUtterance(queue[item][sentence]);
     u.rate = rate;
     if (opts.voiceName) {
