@@ -1,6 +1,6 @@
 import type { SpeechItem } from '../parsing/speechText';
 
-export type SpeechErrorCode = 'auth' | 'quota' | 'network' | 'unsupported' | 'unknown';
+export type SpeechErrorCode = 'unsupported' | 'unknown';
 
 export class SpeechError extends Error {
   code: SpeechErrorCode;
@@ -31,7 +31,7 @@ export interface SpeechEngine {
   on<K extends keyof SpeechEngineEvents>(k: K, fn: SpeechEngineEvents[K]): () => void;
   /** Stops playback, removes listeners added to shared elements, and makes the engine inert. */
   dispose(): void;
-  readonly kind: 'browser' | 'openai';
+  readonly kind: 'browser';
 }
 
 type Listeners = { [K in keyof SpeechEngineEvents]: Set<SpeechEngineEvents[K]> };

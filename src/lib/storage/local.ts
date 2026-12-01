@@ -3,7 +3,6 @@ export const KEYS = {
   progress: 'pb:v1:progress',
   settings: 'pb:v1:settings',
   accessCode: 'pb:v1:accessCode',
-  openaiKey: 'pb:v1:openaiKey',
 } as const;
 
 export function readJSON<T>(key: string, fallback: T): T {

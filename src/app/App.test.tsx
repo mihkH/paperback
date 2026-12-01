@@ -32,9 +32,4 @@ describe('AppRoutes', () => {
     renderAt('/read/missing');
     expect(screen.queryByRole('link', { name: 'Paperback' })).not.toBeInTheDocument();
   });
-
-  it('lazy-loads the playback spike at /dev/spike in dev', async () => {
-    renderAt('/dev/spike');
-    expect(await screen.findByRole('heading', { name: 'Playback spike' })).toBeInTheDocument();
-  });
 });

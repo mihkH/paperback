@@ -34,12 +34,11 @@ const actions = () => ({
   playAll: vi.fn(),
   next: vi.fn(),
   previous: vi.fn(),
-  switchToBrowserVoice: vi.fn(),
   setRate: vi.fn((r: number) => useSettingsStore.getState().set({ rate: r })),
 });
 
 beforeEach(() => {
-  useSettingsStore.setState({ engine: 'browser', rate: 1, browserHintDismissed: false });
+  useSettingsStore.setState({ rate: 1, browserHintDismissed: false });
   useProgressStore.setState({ byPaper: {} });
   usePlayerStore.setState({
     paperId: 'p1',
@@ -89,22 +88,10 @@ describe('PlayerBar', () => {
     expect([0.75, 1, 1.25, 1.5, 1.75, 2].map(nextRate)).toEqual([1, 1.25, 1.5, 1.75, 2, 0.75]);
   });
 
-  it('shows the error message and recovers with browser voice on quota', async () => {
-    usePlayerStore.setState({
-      status: 'paused',
-      error: { code: 'quota', message: 'Your OpenAI account is out of credit or hit its limit.' },
-    });
+  it('shows the error message', () => {
+    usePlayerStore.setState({ status: 'paused', error: { code: 'unknown', message: 'Playback stopped unexpectedly.' } });
     render(<PlayerBar paper={paper} />);
-    expect(screen.getByText('Your OpenAI account is out of credit or hit its limit.')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Use browser voice' }));
-    expect(usePlayerStore.getState().switchToBrowserVoice).toHaveBeenCalled();
-  });
-
-  it('offers no browser voice button for network errors', () => {
-    usePlayerStore.setState({ error: { code: 'network', message: 'Net down' } });
-    render(<PlayerBar paper={paper} />);
-    expect(screen.getByText('Net down')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Use browser voice' })).not.toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Playback stopped unexpectedly.');
   });
 
   it('shows "Introduction · ¶ 2 of 3" for the second paragraph', () => {
@@ -124,7 +111,7 @@ describe('PlayerBar', () => {
     expect(live).toHaveAttribute('aria-live', 'polite');
   });
 
-  it('shows the browser hint only when browser engine is playing, and dismiss persists', async () => {
+  it('shows the screen hint only while playing, and dismiss persists', async () => {
     const hint = /Keep the screen on\./;
     usePlayerStore.setState({ status: 'paused' });
     const { rerender } = render(<PlayerBar paper={paper} />);
@@ -190,12 +177,5 @@ describe('PlayerBar', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Play' }));
     expect(usePlayerStore.getState().playAll).toHaveBeenCalledWith(paper, 's1-b2');
     expect(usePlayerStore.getState().toggle).not.toHaveBeenCalled();
-  });
-
-  it('hides the hint for the openai engine', () => {
-    useSettingsStore.setState({ engine: 'openai' });
-    usePlayerStore.setState({ status: 'playing' });
-    render(<PlayerBar paper={paper} />);
-    expect(screen.queryByText(/Keep the screen on\./)).not.toBeInTheDocument();
   });
 });

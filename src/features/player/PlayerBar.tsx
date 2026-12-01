@@ -6,8 +6,7 @@ import styles from './PlayerBar.module.css';
 import { resumeBlockFor, usePlayerStore } from './playerStore';
 import { SpeedControl } from './SpeedControl';
 
-const HINT =
-  'Keep the screen on. The browser voice may stop when the phone locks. Add an OpenAI key in Settings for lock-screen playback.';
+const HINT = 'Keep the screen on. The voice may stop when the phone locks.';
 
 const icon = { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'currentColor', 'aria-hidden': true } as const;
 
@@ -27,7 +26,6 @@ export function PlayerBar({ paper }: { paper: Paper }) {
   const currentBlockId = usePlayerStore((s) => s.currentBlockId);
   const playerPaperId = usePlayerStore((s) => s.paperId);
   const act = usePlayerStore.getState;
-  const engine = useSettingsStore((s) => s.engine);
   const hintDismissed = useSettingsStore((s) => s.browserHintDismissed);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -56,8 +54,7 @@ export function PlayerBar({ paper }: { paper: Paper }) {
     else act().toggle();
   };
   const position = active ? positionText(paper, currentBlockId) : 'Ready';
-  const showHint = engine === 'browser' && status === 'playing' && !hintDismissed;
-  const canSwitch = error && (error.code === 'auth' || error.code === 'quota');
+  const showHint = status === 'playing' && !hintDismissed;
 
   return (
     <div ref={ref} className={styles.dock}>
@@ -65,11 +62,6 @@ export function PlayerBar({ paper }: { paper: Paper }) {
         {error && (
           <div className={styles.notice} role="alert">
             <span>{error.message}</span>
-            {canSwitch && (
-              <button type="button" className={styles.link} onClick={() => act().switchToBrowserVoice()}>
-                Use browser voice
-              </button>
-            )}
           </div>
         )}
         {showHint && (

@@ -11,9 +11,6 @@ import { engineSettingsKey, getEngine, onEngineReplace } from './engineFactory';
 export type PlayerStatus = 'idle' | 'loading' | 'playing' | 'paused';
 
 export const ERROR_MESSAGES: Record<SpeechErrorCode, string> = {
-  auth: 'Your OpenAI key was rejected. Check it in Settings.',
-  quota: 'Your OpenAI account is out of credit or hit its limit.',
-  network: "Couldn't reach the voice service. Check your connection.",
   unsupported: "This browser can't read aloud. Try Chrome or Safari.",
   unknown: 'Playback stopped unexpectedly.',
 };
@@ -41,7 +38,6 @@ type State = {
   previous(): void;
   stop(): void;
   setRate(r: number): void;
-  switchToBrowserVoice(): void;
 };
 
 let subscribed: SpeechEngine | null = null;
@@ -211,19 +207,6 @@ export const usePlayerStore = create<State>((set, get) => {
       useSettingsStore.getState().set({ rate: r });
       attach().setRate(r);
     },
-
-    switchToBrowserVoice() {
-      const { items, index } = get();
-      set({ error: null });
-      switching = true;
-      try {
-        useSettingsStore.getState().set({ engine: 'browser' });
-      } finally {
-        switching = false;
-      }
-      lastEngineKey = engineSettingsKey();
-      startPlayback(attach(), items, index);
-    },
   };
 });
 
@@ -249,14 +232,13 @@ onLibraryRemoval((id) => {
   usePlayerStore.setState({ paperId: null });
 });
 
-let switching = false;
 let lastEngineKey = engineSettingsKey();
 
 // Settings that select the engine changed mid-session: replace the engine now so the
 // store never points at a queue the live engine doesn't have.
 useSettingsStore.subscribe(() => {
   const key = engineSettingsKey();
-  if (key === lastEngineKey || switching) return;
+  if (key === lastEngineKey) return;
   lastEngineKey = key;
   const { status, items } = usePlayerStore.getState();
   if (status === 'idle' || items.length === 0) return;

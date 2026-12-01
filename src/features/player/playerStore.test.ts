@@ -13,7 +13,7 @@ import { useSettingsStore } from '../settings/settingsStore';
 import { __setEngineBuilderForTests, __setEngineForTests } from './engineFactory';
 import { usePlayerStore } from './playerStore';
 
-function fakeEngine(kind: 'browser' | 'openai' = 'browser') {
+function fakeEngine(kind: 'browser' = 'browser') {
   const em = createEmitter();
   const engine = {
     kind,
@@ -73,7 +73,7 @@ let fake: ReturnType<typeof fakeEngine>;
 
 beforeEach(() => {
   vi.useFakeTimers();
-  useSettingsStore.setState({ engine: 'browser', openaiKey: null, rate: 1, readCaptions: false });
+  useSettingsStore.setState({ browserVoice: null, rate: 1, readCaptions: false });
   useProgressStore.setState({ byPaper: {} });
   useLibraryStore.setState({ entries: [entry] });
   usePlayerStore.setState({
@@ -184,43 +184,14 @@ describe('playerStore', () => {
     }
   });
 
-  it('an auth error pauses, keeps the index and shows the plain message', () => {
+  it('an error pauses, keeps the index and shows the plain message', () => {
     usePlayerStore.getState().playAll(paper);
     fake.emit('itemstart', 2);
-    fake.emit('error', new SpeechError('auth'));
+    fake.emit('error', new SpeechError('unknown'));
     const s = usePlayerStore.getState();
     expect(s.status).toBe('paused');
     expect(s.index).toBe(2);
-    expect(s.error).toEqual({ code: 'auth', message: 'Your OpenAI key was rejected. Check it in Settings.' });
-  });
-
-  it('switchToBrowserVoice clears the error, sets the browser engine and resumes at the index', () => {
-    useSettingsStore.setState({ engine: 'openai', openaiKey: 'sk-x' });
-    const openai = fakeEngine('openai');
-    __setEngineForTests(openai.engine);
-    usePlayerStore.getState().playAll(paper);
-    openai.emit('itemstart', 2);
-    openai.emit('error', new SpeechError('auth'));
-    const items = usePlayerStore.getState().items;
-
-    const next = fakeEngine();
-    // The store asks the factory for the engine right after the setting changes.
-    const unsub = useSettingsStore.subscribe(() => {
-      unsub();
-      __setEngineForTests(next.engine);
-    });
-    usePlayerStore.getState().switchToBrowserVoice();
-
-    expect(useSettingsStore.getState().engine).toBe('browser');
-    expect(usePlayerStore.getState().error).toBeNull();
-    expect(openai.raw.dispose).toHaveBeenCalled();
-    expect(next.raw.play).toHaveBeenCalledWith(items, 2);
-
-    // Events from the disposed engine are ignored; the new one drives the store.
-    openai.emit('statechange', 'idle');
-    expect(usePlayerStore.getState().status).not.toBe('idle');
-    next.emit('statechange', 'playing');
-    expect(usePlayerStore.getState().status).toBe('playing');
+    expect(s.error).toEqual({ code: 'unknown', message: 'Playback stopped unexpectedly.' });
   });
 
   it('previous restarts after 3 s and goes back before that', () => {
@@ -260,17 +231,17 @@ describe('playerStore', () => {
   });
 
   it('a voice change during playback replaces the engine and plays from the current index', () => {
-    useSettingsStore.setState({ engine: 'openai', openaiKey: 'sk-x', openaiVoice: 'coral' });
-    const old = fakeEngine('openai');
+    useSettingsStore.setState({ browserVoice: 'Alice' });
+    const old = fakeEngine();
     __setEngineForTests(old.engine);
     usePlayerStore.getState().playAll(paper);
     old.emit('itemstart', 2);
     old.emit('statechange', 'playing');
     const items = usePlayerStore.getState().items;
 
-    const next = fakeEngine('openai');
+    const next = fakeEngine();
     __setEngineBuilderForTests(() => next.engine);
-    useSettingsStore.getState().set({ openaiVoice: 'nova' });
+    useSettingsStore.getState().set({ browserVoice: 'Daniel' });
 
     expect(old.raw.dispose).toHaveBeenCalled();
     expect(next.raw.play).toHaveBeenCalledWith(items, 2);
@@ -279,18 +250,18 @@ describe('playerStore', () => {
     expect(usePlayerStore.getState().index).toBe(2);
   });
 
-  it('a key change while paused keeps the index and leaves the new engine paused', () => {
-    useSettingsStore.setState({ engine: 'openai', openaiKey: 'sk-x' });
-    const old = fakeEngine('openai');
+  it('a voice change while paused keeps the index and leaves the new engine paused', () => {
+    useSettingsStore.setState({ browserVoice: 'Alice' });
+    const old = fakeEngine();
     __setEngineForTests(old.engine);
     usePlayerStore.getState().playAll(paper);
     old.emit('itemstart', 2);
     old.emit('statechange', 'paused');
 
-    const next = fakeEngine('openai');
+    const next = fakeEngine();
     next.raw.pause.mockImplementation(() => next.emit('statechange', 'paused'));
     __setEngineBuilderForTests(() => next.engine);
-    useSettingsStore.getState().set({ openaiKey: 'sk-y' });
+    useSettingsStore.getState().set({ browserVoice: 'Daniel' });
 
     expect(next.raw.play).toHaveBeenCalledWith(usePlayerStore.getState().items, 2);
     expect(next.raw.pause).toHaveBeenCalled();

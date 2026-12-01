@@ -4,5 +4,5 @@ module.exports = {
   parser: '@typescript-eslint/parser',
   plugins: ['@typescript-eslint', 'react-hooks'],
   extends: ['eslint:recommended', 'plugin:@typescript-eslint/recommended', 'plugin:react-hooks/recommended'],
-  ignorePatterns: ['dist', 'node_modules', '.eslintrc.cjs', '.superpowers'],
+  ignorePatterns: ['dist', 'node_modules', '.eslintrc.cjs', '.superpowers', 'demo', '.agents', '.aider-desk', '.claude', '.impeccable', '.vercel'],
 };

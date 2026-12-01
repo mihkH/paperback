@@ -63,13 +63,13 @@ export function createBrowserEngine(opts: { synth?: SpeechSynthesis; voiceName?:
     // system default voice (often not English) for the first sentence. Wait for it once.
     if (opts.voiceName && !voicesReady && synth.getVoices().length === 0) {
       voicesReady = true;
-      let timer: ReturnType<typeof setTimeout> | undefined;
+      // `go` only runs after `timer` is set: from the timeout itself or a later voiceschanged.
       const go = () => {
         synth.removeEventListener?.('voiceschanged', go);
         clearTimeout(timer);
         if (myGen === gen && wantPlaying) speakCurrent();
       };
-      timer = setTimeout(go, 2000);
+      const timer = setTimeout(go, 2000);
       synth.addEventListener?.('voiceschanged', go);
       return;
     }
