@@ -1,6 +1,6 @@
 ﻿// @vitest-environment node
 import { describe, it, expect, vi } from 'vitest';
-import { handleFetch as handler } from './handler';
+import { handleFetch as handler } from './handler.js';
 
 const lookup = async () => ['8.8.8.8'];
 const env = { ACCESS_CODES: 'good, other' };

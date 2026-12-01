@@ -1,7 +1,7 @@
 ﻿import { lookup as dnsLookup } from 'node:dns/promises';
-import { ApiError, STATUS, type ErrorCode } from './errors';
-import { createRateLimiter } from './rateLimit';
-import { assertSafeUrl } from './safeUrl';
+import { ApiError, STATUS, type ErrorCode } from './errors.js';
+import { createRateLimiter } from './rateLimit.js';
+import { assertSafeUrl } from './safeUrl.js';
 
 export type Deps = {
   fetch: typeof fetch;

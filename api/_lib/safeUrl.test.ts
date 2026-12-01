@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
-import { isPublicIp, assertSafeUrl } from './safeUrl';
+import { isPublicIp, assertSafeUrl } from './safeUrl.js';
 
 describe('isPublicIp', () => {
   it('allows public addresses', () => {

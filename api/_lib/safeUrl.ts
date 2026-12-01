@@ -1,5 +1,5 @@
 import { isIP } from 'node:net';
-import { ApiError } from './errors';
+import { ApiError } from './errors.js';
 
 function parseV4(ip: string): number[] | null {
   const parts = ip.split('.');

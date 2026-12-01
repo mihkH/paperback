@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
-import { createRateLimiter } from './rateLimit';
+import { createRateLimiter } from './rateLimit.js';
 
 describe('createRateLimiter', () => {
   it('allows 30 hits, rejects the 31st, allows again after the window', () => {
